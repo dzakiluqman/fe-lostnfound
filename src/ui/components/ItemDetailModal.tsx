@@ -38,11 +38,13 @@ export function ItemDetailModal({
   onClose,
   onTriggerAction,
   onOpenChatRoom,
+  onOpenItemChats,
 }: {
   item: LostFoundItem;
   onClose: () => void;
   onTriggerAction: (item: LostFoundItem, mode: ItemActionMode) => void;
   onOpenChatRoom: (roomId: string) => void;
+  onOpenItemChats: (itemId: string) => void;
 }) {
   const { user } = useAuth();
   const { pushToast } = useToast();
@@ -306,12 +308,24 @@ export function ItemDetailModal({
             {canStartChat ? (
               <GlassButton
                 size="sm"
-                variant="secondary"
+                variant="primary"
                 loading={openingChat}
                 onClick={() => void handleOpenChat()}
               >
                 <MessageSquare className="h-3.5 w-3.5" />
-                Hubungi / Obrolan
+                Hubungi
+              </GlassButton>
+            ) : isOwnItem && detail.status !== 'resolved' && detail.status !== 'cancelled' ? (
+              <GlassButton
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  onClose();
+                  onOpenItemChats(detail.id);
+                }}
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                Obrolan Masuk
               </GlassButton>
             ) : null}
 

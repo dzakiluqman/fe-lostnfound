@@ -410,5 +410,18 @@ describe('Lost & Found Client v0.4 — Integration Suite vs Live API', () => {
     await expect(
       inquirerCtx.chatRepo.sendMessage(room.id, 'Pesan setelah dibatalkan'),
     ).rejects.toBeInstanceOf(ConflictException);
+
+    const lostItem = await ownerCtx.itemsRepo.createItem({
+      type: 'lost',
+      title: `Dompet Hilang Chat Uji ${uniqueSuffix}`,
+      location: 'Perpustakaan',
+    });
+    expect(lostItem.queued).toBe(false);
+    if (lostItem.queued) throw new Error('Expected immediate lost item creation');
+    createdItemIds.push(lostItem.data.id);
+
+    const lostRoom = await inquirerCtx.chatRepo.createOrGetRoom(lostItem.data.id);
+    expect(lostRoom.itemId).toBe(lostItem.data.id);
+    await ownerCtx.itemsRepo.cancelItem(lostItem.data.id);
   });
 });

@@ -24,10 +24,14 @@ import { formatDateTime } from '../utils/format';
 
 export function ChatPage({
   initialRoomId,
+  initialItemId,
   onSelectRoomId,
+  onClearInitialItemId,
 }: {
   initialRoomId?: string | null;
+  initialItemId?: string | null;
   onSelectRoomId?: (roomId: string | null) => void;
+  onClearInitialItemId?: () => void;
 }) {
   const { user } = useAuth();
   const { pushToast } = useToast();
@@ -56,10 +60,34 @@ export function ChatPage({
   const rooms = roomsResource.data ?? [];
 
   useEffect(() => {
+    if (initialItemId && roomsResource.status !== 'loading') {
+      const matched = rooms.find((room) => room.itemId === initialItemId);
+      if (matched) {
+        setSelectedRoomId(matched.id);
+        onSelectRoomId?.(matched.id);
+      } else {
+        pushToast({
+          variant: 'info',
+          title: 'Belum ada obrolan masuk untuk barang ini',
+          description: 'Obrolan akan muncul setelah pengguna lain menghubungi laporan Anda.',
+        });
+      }
+      onClearInitialItemId?.();
+      return;
+    }
+
     if (!selectedRoomId && rooms.length > 0) {
       setSelectedRoomId(rooms[0].id);
     }
-  }, [rooms, selectedRoomId]);
+  }, [
+    initialItemId,
+    roomsResource.status,
+    rooms,
+    selectedRoomId,
+    onSelectRoomId,
+    onClearInitialItemId,
+    pushToast,
+  ]);
 
   const activeRoom: ChatRoom | null = useMemo(
     () => rooms.find((room) => room.id === selectedRoomId) ?? null,

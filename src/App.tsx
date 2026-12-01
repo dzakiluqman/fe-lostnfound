@@ -20,6 +20,7 @@ function AuthenticatedWorkspace() {
 
   const [activeTab, setActiveTab] = useState<NavTab>('inventory');
   const [selectedChatRoomId, setSelectedChatRoomId] = useState<string | null>(null);
+  const [selectedChatItemId, setSelectedChatItemId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!officer && (activeTab === 'claims' || activeTab === 'overview')) {
@@ -28,7 +29,14 @@ function AuthenticatedWorkspace() {
   }, [officer, activeTab]);
 
   const handleOpenChatRoom = (roomId: string) => {
+    setSelectedChatItemId(null);
     setSelectedChatRoomId(roomId);
+    setActiveTab('chat');
+  };
+
+  const handleOpenItemChats = (itemId: string) => {
+    setSelectedChatRoomId(null);
+    setSelectedChatItemId(itemId);
     setActiveTab('chat');
   };
 
@@ -38,6 +46,7 @@ function AuthenticatedWorkspace() {
         <ItemsInventoryPage
           onGoToReport={() => setActiveTab('report')}
           onOpenChatRoom={handleOpenChatRoom}
+          onOpenItemChats={handleOpenItemChats}
         />
       ) : null}
       {activeTab === 'report' ? (
@@ -50,7 +59,9 @@ function AuthenticatedWorkspace() {
       {activeTab === 'chat' ? (
         <ChatPage
           initialRoomId={selectedChatRoomId}
+          initialItemId={selectedChatItemId}
           onSelectRoomId={setSelectedChatRoomId}
+          onClearInitialItemId={() => setSelectedChatItemId(null)}
         />
       ) : null}
       {activeTab === 'profile' ? <ProfilePage /> : null}

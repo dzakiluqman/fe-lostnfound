@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   Eye,
   MapPin,
+  MessageSquare,
   MoveRight,
   RefreshCw,
   Search,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ApiException } from '@/core/errors';
 import type { ItemStatus, ItemType, LostFoundItem } from '@/core/types';
+import { chatRepository } from '@/data/chatRepository';
 import { itemsRepository } from '@/data/itemsRepository';
 import { securityRepository } from '@/data/securityRepository';
 import { useAuth } from '@/state/AuthContext';
@@ -33,9 +35,11 @@ import { formatDateTime, isSecurityOfficer } from '../utils/format';
 export function ItemsInventoryPage({
   onGoToReport,
   onOpenChatRoom,
+  onOpenItemChats,
 }: {
   onGoToReport: () => void;
   onOpenChatRoom: (roomId: string) => void;
+  onOpenItemChats: (itemId: string) => void;
 }) {
   const { user } = useAuth();
   const officer = isSecurityOfficer(user?.role);
@@ -49,6 +53,7 @@ export function ItemsInventoryPage({
   const [postFilter, setPostFilter] = useState('');
   const [page, setPage] = useState(1);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [openingChatItemId, setOpeningChatItemId] = useState<string | null>(null);
   const [detailItem, setDetailItem] = useState<LostFoundItem | null>(null);
   const [activeAction, setActiveAction] = useState<{
     item: LostFoundItem;
@@ -100,6 +105,20 @@ export function ItemsInventoryPage({
       pushToast({ variant: 'error', title: 'Gagal membatalkan laporan', description: msg });
     } finally {
       setCancellingId(null);
+    }
+  };
+
+  const handleOpenChat = async (item: LostFoundItem) => {
+    if (openingChatItemId) return;
+    setOpeningChatItemId(item.id);
+    try {
+      const room = await chatRepository.createOrGetRoom(item.id);
+      onOpenChatRoom(room.id);
+    } catch (error) {
+      const msg = error instanceof ApiException ? error.message : 'Gagal membuka obrolan.';
+      pushToast({ variant: 'error', title: 'Tidak dapat menghubungi pelapor', description: msg });
+    } finally {
+      setOpeningChatItemId(null);
     }
   };
 
@@ -228,11 +247,14 @@ export function ItemsInventoryPage({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {items.map((item) => {
             const ownerId = item.userId ?? item.reporterId;
+            const isOwnItem = Boolean(user?.id && ownerId === user.id);
+            const canStartChat =
+              !isOwnItem && item.status !== 'resolved' && item.status !== 'cancelled';
             const postName = item.securityPost?.postName ?? item.securityPostName;
             const reporterLabel = item.reporter?.fullName ?? item.reporterName ?? 'Anonim';
             const canCancel =
               item.status === 'active' &&
-              (ownerId === user?.id ||
+              (isOwnItem ||
                 user?.role === 'admin_satpam' ||
                 user?.role === 'superadmin');
 
@@ -302,6 +324,27 @@ export function ItemsInventoryPage({
                     <Eye className="h-3.5 w-3.5" />
                     Detail
                   </GlassButton>
+
+                  {canStartChat ? (
+                    <GlassButton
+                      size="sm"
+                      variant={officer ? 'secondary' : 'primary'}
+                      loading={openingChatItemId === item.id}
+                      onClick={() => void handleOpenChat(item)}
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" />
+                      Hubungi
+                    </GlassButton>
+                  ) : isOwnItem && item.status !== 'resolved' && item.status !== 'cancelled' ? (
+                    <GlassButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => onOpenItemChats(item.id)}
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" />
+                      Obrolan Masuk
+                    </GlassButton>
+                  ) : null}
 
                   {officer && item.status === 'active' ? (
                     <GlassButton
@@ -393,6 +436,7 @@ export function ItemsInventoryPage({
           onClose={() => setDetailItem(null)}
           onTriggerAction={(targetItem, mode) => setActiveAction({ item: targetItem, mode })}
           onOpenChatRoom={onOpenChatRoom}
+          onOpenItemChats={onOpenItemChats}
         />
       ) : null}
 
