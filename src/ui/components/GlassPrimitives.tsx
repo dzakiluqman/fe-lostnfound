@@ -171,7 +171,9 @@ export function ResourceStateFrame({
   const [pullDistance, setPullDistance] = useState(0);
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (window.scrollY <= 4 && e.touches.length === 1) {
+    const scrollContainer = e.currentTarget.closest('[data-app-scroll]');
+    const scrollTop = scrollContainer ? scrollContainer.scrollTop : window.scrollY;
+    if (scrollTop <= 4 && e.touches.length === 1) {
       touchStartYRef.current = e.touches[0].clientY;
     }
   };

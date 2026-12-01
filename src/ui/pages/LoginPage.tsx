@@ -3,7 +3,7 @@ import { Lock, Mail, ShieldCheck, UserPlus } from 'lucide-react';
 import { ApiException, type FieldErrorMap } from '@/core/errors';
 import type { UserType } from '@/core/types';
 import { useAuth } from '@/state/AuthContext';
-import { FieldErrorText, GlassButton, GlassCard } from '../components/GlassPrimitives';
+import { FieldErrorText, GlassButton } from '../components/GlassPrimitives';
 
 export function LoginPage() {
   const { login, register, sessionNotice, clearSessionNotice } = useAuth();
@@ -78,31 +78,31 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen editorial-grid flex items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen shell-dark-gradient flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-neutral-950 text-white shrink-0">
+        <div className="flex items-center gap-3 px-1">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-950 shrink-0">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-neutral-950">
+            <h1 className="text-lg font-semibold tracking-tight text-white">
               Lost & Found Kampus
             </h1>
-            <p className="text-xs text-neutral-600">
+            <p className="text-xs text-neutral-400">
               Sistem Operasional Pos Satpam & BAST Digital
             </p>
           </div>
         </div>
 
-        <GlassCard className="p-6 sm:p-7 space-y-5">
-          <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 p-1 border border-neutral-200">
+        <div className="rounded-[28px] bg-white text-neutral-950 p-7 sm:p-8 space-y-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]">
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-neutral-100 p-1 border border-neutral-200">
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className={`rounded py-2 text-xs font-medium transition-colors cursor-pointer ${
+              className={`rounded-full py-2 text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-white text-neutral-950 border border-neutral-200'
-                  : 'text-neutral-600 hover:text-neutral-950 border border-transparent'
+                  ? 'bg-neutral-950 text-white'
+                  : 'text-neutral-600 hover:text-neutral-950'
               }`}
             >
               Masuk Akun
@@ -110,10 +110,10 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => switchMode('register')}
-              className={`rounded py-2 text-xs font-medium transition-colors cursor-pointer ${
+              className={`rounded-full py-2 text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-white text-neutral-950 border border-neutral-200'
-                  : 'text-neutral-600 hover:text-neutral-950 border border-transparent'
+                  ? 'bg-neutral-950 text-white'
+                  : 'text-neutral-600 hover:text-neutral-950'
               }`}
             >
               Daftar Civitas
@@ -121,13 +121,13 @@ export function LoginPage() {
           </div>
 
           {sessionNotice ? (
-            <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-950">
+            <div className="rounded-xl border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-950">
               {sessionNotice}
             </div>
           ) : null}
 
           {formError ? (
-            <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-950">
+            <div className="rounded-xl border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-950">
               {formError}
             </div>
           ) : null}
@@ -144,7 +144,7 @@ export function LoginPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nama lengkap sesuai identitas"
-                    className="op-input w-full rounded-md px-3.5 py-2.5 text-sm placeholder:text-neutral-400"
+                    className="op-input w-full rounded-xl px-3.5 py-2.5 text-sm placeholder:text-neutral-400"
                   />
                   <FieldErrorText errors={fieldErrors.fullName} />
                 </div>
@@ -157,7 +157,7 @@ export function LoginPage() {
                     <select
                       value={userType}
                       onChange={(e) => setUserType(e.target.value as UserType)}
-                      className="op-input w-full rounded-md px-3 py-2.5 text-sm"
+                      className="op-input w-full rounded-xl px-3 py-2.5 text-sm"
                     >
                       <option value="mahasiswa">Mahasiswa</option>
                       <option value="tendik">Tendik</option>
@@ -177,7 +177,7 @@ export function LoginPage() {
                       value={identityNumber}
                       onChange={(e) => setIdentityNumber(e.target.value)}
                       placeholder="12345678"
-                      className="op-input w-full rounded-md px-3 py-2.5 text-sm tabular-nums placeholder:text-neutral-400"
+                      className="op-input w-full rounded-xl px-3 py-2.5 text-sm tabular-nums placeholder:text-neutral-400"
                     />
                     <FieldErrorText errors={fieldErrors.identityNumber} />
                   </div>
@@ -193,7 +193,7 @@ export function LoginPage() {
                       value={facultyOrUnit}
                       onChange={(e) => setFacultyOrUnit(e.target.value)}
                       placeholder="Opsional"
-                      className="op-input w-full rounded-md px-3 py-2.5 text-sm placeholder:text-neutral-400"
+                      className="op-input w-full rounded-xl px-3 py-2.5 text-sm placeholder:text-neutral-400"
                     />
                   </div>
                   <div>
@@ -205,7 +205,7 @@ export function LoginPage() {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="0812..."
-                      className="op-input w-full rounded-md px-3 py-2.5 text-sm tabular-nums placeholder:text-neutral-400"
+                      className="op-input w-full rounded-xl px-3 py-2.5 text-sm tabular-nums placeholder:text-neutral-400"
                     />
                   </div>
                 </div>
@@ -217,14 +217,14 @@ export function LoginPage() {
                 Email Kampus / Akun
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-neutral-400" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-neutral-400" />
                 <input
                   type="email"
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="petugas@kampus.ac.id"
-                  className="op-input w-full rounded-md pl-9 pr-3.5 py-2.5 text-sm placeholder:text-neutral-400"
+                  className="op-input w-full rounded-xl pl-10 pr-3.5 py-2.5 text-sm placeholder:text-neutral-400"
                 />
               </div>
               <FieldErrorText errors={fieldErrors.email} />
@@ -235,20 +235,20 @@ export function LoginPage() {
                 Kata Sandi
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-neutral-400" />
+                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-neutral-400" />
                 <input
                   type="password"
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="op-input w-full rounded-md pl-9 pr-3.5 py-2.5 text-sm placeholder:text-neutral-400"
+                  className="op-input w-full rounded-xl pl-10 pr-3.5 py-2.5 text-sm placeholder:text-neutral-400"
                 />
               </div>
               <FieldErrorText errors={fieldErrors.password} />
             </div>
 
-            <GlassButton type="submit" loading={submitting} className="w-full">
+            <GlassButton type="submit" loading={submitting} className="w-full rounded-full py-3">
               {mode === 'login' ? (
                 'Masuk ke Dashboard'
               ) : (
@@ -263,7 +263,7 @@ export function LoginPage() {
           <p className="border-t border-neutral-100 pt-4 text-[11px] leading-relaxed text-neutral-500">
             Registrasi publik menetapkan peran <span className="font-mono text-neutral-800">user</span>. Operasi Pos Satpam memerlukan peran <span className="font-mono text-neutral-950 font-medium">admin_satpam</span> atau <span className="font-mono text-neutral-950 font-medium">superadmin</span>.
           </p>
-        </GlassCard>
+        </div>
       </div>
     </div>
   );

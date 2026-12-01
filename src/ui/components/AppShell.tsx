@@ -5,6 +5,7 @@ import {
   CloudOff,
   CloudUpload,
   FileCheck2,
+  Loader2,
   LogOut,
   Menu,
   PackageSearch,
@@ -69,25 +70,23 @@ export function AppShell({
   const activeNav = NAV_ITEMS.find((item) => item.id === activeTab) ?? NAV_ITEMS[0];
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col justify-between bg-neutral-50 border-r border-neutral-200">
-      <div>
-        <div className="editorial-grid border-b border-neutral-200 px-5 py-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-neutral-950 text-white">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold tracking-tight text-neutral-950 leading-none">
-                Lost & Found
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-neutral-500 uppercase tracking-wider">
-                Pos Satpam <span className="font-mono">v0.4</span>
-              </p>
-            </div>
+    <div className="flex h-full flex-col justify-between px-4 py-6">
+      <div className="space-y-8">
+        <div className="flex items-center gap-3 px-1">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-neutral-950">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold tracking-tight text-white leading-none">
+              Lost & Found
+            </p>
+            <p className="mt-1 text-xs text-neutral-400">
+              Pos Satpam <span className="font-mono">v0.4</span>
+            </p>
           </div>
         </div>
 
-        <nav className="p-3 space-y-1">
+        <nav className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -99,10 +98,10 @@ export function AppShell({
                   onChangeTab(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-3 rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   active
-                    ? 'bg-neutral-950 text-white'
-                    : 'text-neutral-600 hover:bg-neutral-200/60 hover:text-neutral-950'
+                    ? 'bg-white text-neutral-950 shadow-sm'
+                    : 'text-neutral-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -113,18 +112,18 @@ export function AppShell({
         </nav>
       </div>
 
-      <div className="border-t border-neutral-200 p-4 space-y-3 bg-white">
+      <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-4 space-y-3 backdrop-blur-sm">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-neutral-950 truncate">
+          <p className="text-xs font-semibold text-white truncate">
             {user?.fullName ?? 'Petugas'}
           </p>
-          <p className="text-[11px] text-neutral-500 truncate">{user?.email}</p>
+          <p className="text-[11px] text-neutral-400 truncate">{user?.email}</p>
           <div className="pt-1">
             <span
-              className={`inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-medium ${
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${
                 officer
-                  ? 'bg-neutral-950 text-white border-neutral-950'
-                  : 'bg-neutral-100 text-neutral-800 border-neutral-300'
+                  ? 'bg-white text-neutral-950 border-white'
+                  : 'bg-white/10 text-neutral-200 border-white/20'
               }`}
             >
               {user ? getRoleLabel(user.role) : '—'}
@@ -132,32 +131,31 @@ export function AppShell({
           </div>
         </div>
 
-        <GlassButton
-          size="sm"
-          variant="secondary"
-          className="w-full justify-start"
+        <button
+          type="button"
           onClick={handleRequestLogout}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white hover:text-neutral-950 px-3.5 py-2 text-xs font-medium text-white transition-colors cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" />
           Keluar Akun
-        </GlassButton>
+        </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950 flex">
-      <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen">
+    <div className="h-dvh overflow-hidden shell-dark-gradient text-white flex">
+      <aside className="hidden lg:block w-64 shrink-0 h-full">
         {renderSidebarContent()}
       </aside>
 
       {mobileMenuOpen ? (
-        <div className="fixed inset-0 z-50 flex lg:hidden bg-neutral-950/35 backdrop-blur-[2px]">
-          <div className="w-64 h-full bg-neutral-50 relative">
+        <div className="fixed inset-0 z-50 flex lg:hidden bg-neutral-950/70 backdrop-blur-xs">
+          <div className="w-68 h-full shell-dark-gradient border-r border-white/15 relative">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute right-3 top-4 rounded-md p-1.5 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-950 cursor-pointer"
+              className="absolute right-3 top-5 rounded-full p-1.5 text-neutral-300 hover:bg-white/10 hover:text-white cursor-pointer"
               aria-label="Tutup navigasi"
             >
               <X className="h-4 w-4" />
@@ -167,90 +165,94 @@ export function AppShell({
         </div>
       ) : null}
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 op-frosted-bar">
-          <div className="px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden rounded-md border border-neutral-200 bg-white p-1.5 text-neutral-800 hover:bg-neutral-100 cursor-pointer"
-                aria-label="Buka menu navigasi"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
-              <div className="flex items-center gap-2 text-xs sm:text-sm min-w-0">
-                <span className="hidden sm:inline text-neutral-400">{activeNav.section}</span>
-                <span className="hidden sm:inline text-neutral-300">/</span>
-                <span className="font-semibold tracking-tight text-neutral-950 truncate">
-                  {activeNav.label}
-                </span>
-              </div>
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col sm:pr-5 sm:pb-5">
+        <header className="px-4 sm:px-1 h-16 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden rounded-full border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 cursor-pointer"
+              aria-label="Buka menu navigasi"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+              <span className="hidden sm:inline text-neutral-400">{activeNav.section}</span>
+              <span className="hidden sm:inline text-neutral-600">/</span>
+              <span className="font-semibold tracking-tight text-white truncate">
+                {activeNav.label}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium ${
+                isOnline
+                  ? 'border-white/20 bg-white/10 text-white'
+                  : 'border-white bg-white text-neutral-950'
+              }`}
+            >
+              {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+              <span>{isOnline ? 'Online' : 'Offline'}</span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <div
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
-                  isOnline
-                    ? 'border-neutral-200 bg-white text-neutral-800'
-                    : 'border-neutral-950 bg-neutral-950 text-white'
-                }`}
-              >
-                {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-                <span>{isOnline ? 'Online' : 'Offline'}</span>
-              </div>
+            <button
+              type="button"
+              onClick={() => setQueueDrawerOpen(true)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums cursor-pointer transition-colors ${
+                failedCount > 0 || pendingCount > 0
+                  ? 'border-white bg-white text-neutral-950 hover:bg-neutral-200'
+                  : 'border-white/20 bg-white/10 text-neutral-200 hover:bg-white/20 hover:text-white'
+              }`}
+            >
+              <CloudUpload className="h-3.5 w-3.5" />
+              <span>Antrean: {pendingCount}</span>
+            </button>
 
+            {pendingCount > 0 ? (
               <button
                 type="button"
-                onClick={() => setQueueDrawerOpen(true)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums cursor-pointer transition-colors ${
-                  failedCount > 0 || pendingCount > 0
-                    ? 'border-neutral-950 bg-neutral-100 text-neutral-950 hover:bg-neutral-200'
-                    : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
-                }`}
+                disabled={isSyncing}
+                onClick={() => void syncNow()}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-neutral-200 text-neutral-950 px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
-                <CloudUpload className="h-3.5 w-3.5" />
-                <span>Antrean: {pendingCount}</span>
+                {isSyncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                Sinkronkan
               </button>
-
-              {pendingCount > 0 ? (
-                <GlassButton
-                  size="sm"
-                  loading={isSyncing}
-                  onClick={() => void syncNow()}
-                >
-                  Sinkronkan
-                </GlassButton>
-              ) : null}
-            </div>
+            ) : null}
           </div>
         </header>
 
-        {!isOnline ? (
-          <div className="border-b border-neutral-950 bg-neutral-950 px-4 py-2 text-center text-xs text-white flex items-center justify-center gap-2">
-            <CloudOff className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              Mode offline aktif. Data baca diambil dari cache lokal dan aksi tulis masuk ke antrean sinkronisasi.
-            </span>
-          </div>
-        ) : null}
+        <div className="flex-1 min-h-0 bg-white text-neutral-950 rounded-t-3xl sm:rounded-[28px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+          {!isOnline ? (
+            <div className="border-b border-neutral-950 bg-neutral-950 px-5 py-2.5 text-center text-xs text-white flex items-center justify-center gap-2 shrink-0">
+              <CloudOff className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                Mode offline aktif. Data baca diambil dari cache lokal dan aksi tulis masuk ke antrean sinkronisasi.
+              </span>
+            </div>
+          ) : null}
 
-        {user && !officer ? (
-          <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-center text-xs text-neutral-700">
-            Masuk sebagai <span className="font-semibold text-neutral-950">{getRoleLabel(user.role)}</span>. Endpoint operasional Satpam mengembalikan <span className="font-mono">403 Forbidden</span> sesuai RBAC backend.
-          </div>
-        ) : null}
+          {user && !officer ? (
+            <div className="border-b border-neutral-200 bg-neutral-50 px-5 py-2.5 text-center text-xs text-neutral-700 shrink-0">
+              Masuk sebagai <span className="font-semibold text-neutral-950">{getRoleLabel(user.role)}</span>. Endpoint operasional Satpam mengembalikan <span className="font-mono">403 Forbidden</span> sesuai RBAC backend.
+            </div>
+          ) : null}
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-6xl w-full mx-auto">
-          {children}
-        </main>
+          <div data-app-scroll className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+            <main className="p-5 sm:p-8 max-w-6xl w-full mx-auto">
+              {children}
+            </main>
+          </div>
+        </div>
       </div>
 
       <OfflineQueueDrawer open={queueDrawerOpen} onClose={() => setQueueDrawerOpen(false)} />
 
       {logoutModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/40 p-4 backdrop-blur-[2px]">
-          <GlassCard className="w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-[2px]">
+          <GlassCard className="w-full max-w-md p-6 space-y-4 text-neutral-950">
             <h3 className="text-base font-semibold tracking-tight text-neutral-950">
               Masih Ada <span className="tabular-nums">{pendingCount}</span> Antrean Offline
             </h3>

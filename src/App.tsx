@@ -33,11 +33,11 @@ function RootRouter() {
 
   if (status === 'restoring') {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-3 p-6 text-neutral-700">
-        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-neutral-950 text-white">
+      <div className="min-h-screen shell-dark-gradient flex flex-col items-center justify-center gap-3 p-6 text-white">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-neutral-950">
           <ShieldCheck className="h-5 w-5" />
         </div>
-        <div className="flex items-center gap-2 text-sm font-medium text-neutral-950">
+        <div className="flex items-center gap-2 text-sm font-medium text-neutral-200">
           <Loader2 className="h-4 w-4 animate-spin" />
           <span>Memulihkan sesi autentikasi...</span>
         </div>
