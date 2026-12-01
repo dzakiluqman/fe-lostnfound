@@ -3,6 +3,7 @@ import {
   Archive,
   Building2,
   ClipboardCheck,
+  Eye,
   MapPin,
   MoveRight,
   RefreshCw,
@@ -26,6 +27,7 @@ import {
   TypeBadge,
 } from '../components/GlassPrimitives';
 import { ItemActionsModal, type ItemActionMode } from '../components/ItemActionsModal';
+import { ItemDetailModal } from '../components/ItemDetailModal';
 import { formatDateTime } from '../utils/format';
 
 export function ItemsInventoryPage({
@@ -44,6 +46,7 @@ export function ItemsInventoryPage({
   const [postFilter, setPostFilter] = useState('');
   const [page, setPage] = useState(1);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [detailItem, setDetailItem] = useState<LostFoundItem | null>(null);
   const [activeAction, setActiveAction] = useState<{
     item: LostFoundItem;
     mode: ItemActionMode;
@@ -219,9 +222,12 @@ export function ItemsInventoryPage({
       >
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {items.map((item) => {
+            const ownerId = item.userId ?? item.reporterId;
+            const postName = item.securityPost?.postName ?? item.securityPostName;
+            const reporterLabel = item.reporter?.fullName ?? item.reporterName ?? 'Anonim';
             const canCancel =
               item.status === 'active' &&
-              (item.reporterId === user?.id ||
+              (ownerId === user?.id ||
                 user?.role === 'admin_satpam' ||
                 user?.role === 'superadmin');
 
@@ -258,10 +264,10 @@ export function ItemsInventoryPage({
                       <MapPin className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
                       <span className="truncate">{item.location}</span>
                     </div>
-                    {item.securityPost ? (
+                    {postName ? (
                       <div className="flex items-center gap-2">
                         <Building2 className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
-                        <span className="truncate">{item.securityPost.postName}</span>
+                        <span className="truncate">{postName}</span>
                       </div>
                     ) : null}
                     {item.storageLockerNumber ? (
@@ -276,13 +282,22 @@ export function ItemsInventoryPage({
 
                   <div className="border-t border-neutral-100 pt-2.5 flex items-center justify-between text-[11px] text-neutral-500">
                     <span className="truncate max-w-[140px]">
-                      Pelapor: {item.reporter?.fullName ?? 'Anonim'}
+                      Pelapor: {reporterLabel}
                     </span>
                     <span className="tabular-nums">{formatDateTime(item.createdAt)}</span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-neutral-100">
+                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-neutral-100">
+                  <GlassButton
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setDetailItem(item)}
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Detail
+                  </GlassButton>
+
                   {item.status === 'active' ? (
                     <GlassButton
                       size="sm"
@@ -365,6 +380,14 @@ export function ItemsInventoryPage({
           </div>
         ) : null}
       </ResourceStateFrame>
+
+      {detailItem ? (
+        <ItemDetailModal
+          item={detailItem}
+          onClose={() => setDetailItem(null)}
+          onTriggerAction={(targetItem, mode) => setActiveAction({ item: targetItem, mode })}
+        />
+      ) : null}
 
       {activeAction ? (
         <ItemActionsModal

@@ -58,11 +58,13 @@ export interface ItemReporterSummary {
   fullName: string;
   userType?: UserType;
   identityNumber?: string;
+  facultyOrUnit?: string | null;
   phoneNumber?: string | null;
 }
 
 export interface LostFoundItem {
   id: string;
+  userId?: string;
   title: string;
   description?: string | null;
   category?: string | null;
@@ -73,8 +75,14 @@ export interface LostFoundItem {
   contactInfo?: string | null;
   reporterId?: string;
   reporter?: ItemReporterSummary | null;
+  reporterName?: string | null;
+  reporterUserType?: UserType | null;
+  reporterUnit?: string | null;
   securityPostId?: string | null;
   securityPost?: SecurityPost | null;
+  securityPostName?: string | null;
+  securityPostLocation?: string | null;
+  securityPostPhone?: string | null;
   storageLockerNumber?: string | null;
   securityReceivedAt?: string | null;
   securityReceivedBy?: string | null;
