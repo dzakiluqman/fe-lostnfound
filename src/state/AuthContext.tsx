@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authRepository.logout();
     setUser(null);
     setStatus('unauthenticated');
-    setSessionNotice('Sesi login Anda telah berakhir (401). Silakan masuk kembali untuk melanjutkan.');
+    setSessionNotice('Sesi masuk Anda telah berakhir. Silakan masuk kembali untuk melanjutkan.');
   }, []);
 
   useEffect(() => {

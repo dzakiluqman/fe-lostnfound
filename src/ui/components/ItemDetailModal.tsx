@@ -7,6 +7,7 @@ import {
   ExternalLink,
   ImageOff,
   MapPin,
+  MessageSquare,
   MoveRight,
   Phone,
   RefreshCw,
@@ -15,10 +16,14 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { ApiException } from '@/core/errors';
 import type { LostFoundItem } from '@/core/types';
+import { chatRepository } from '@/data/chatRepository';
 import { itemsRepository } from '@/data/itemsRepository';
+import { useAuth } from '@/state/AuthContext';
+import { useToast } from '@/state/ToastContext';
 import { useAsyncResource } from '@/state/useAsyncResource';
-import { formatDateTime } from '../utils/format';
+import { formatDateTime, isSecurityOfficer } from '../utils/format';
 import {
   GlassButton,
   GlassCard,
@@ -32,12 +37,19 @@ export function ItemDetailModal({
   item,
   onClose,
   onTriggerAction,
+  onOpenChatRoom,
 }: {
   item: LostFoundItem;
   onClose: () => void;
   onTriggerAction: (item: LostFoundItem, mode: ItemActionMode) => void;
+  onOpenChatRoom: (roomId: string) => void;
 }) {
+  const { user } = useAuth();
+  const { pushToast } = useToast();
   const [imageFailed, setImageFailed] = useState(false);
+  const [openingChat, setOpeningChat] = useState(false);
+
+  const officer = isSecurityOfficer(user?.role);
 
   const detailResource = useAsyncResource(
     () => itemsRepository.getItem(item.id),
@@ -46,6 +58,11 @@ export function ItemDetailModal({
   );
 
   const detail = detailResource.data ?? item;
+  const ownerId = detail.userId ?? detail.reporterId;
+  const isOwnItem = Boolean(user?.id && ownerId === user.id);
+  const canStartChat =
+    !isOwnItem && detail.status !== 'resolved' && detail.status !== 'cancelled';
+
   const reporterName = detail.reporter?.fullName ?? detail.reporterName ?? 'Anonim';
   const reporterType = detail.reporter?.userType ?? detail.reporterUserType ?? null;
   const reporterUnit = detail.reporter?.facultyOrUnit ?? detail.reporterUnit ?? null;
@@ -54,6 +71,21 @@ export function ItemDetailModal({
   const postLocation =
     detail.securityPost?.locationDescription ?? detail.securityPostLocation ?? null;
   const postPhone = detail.securityPost?.phoneExtension ?? detail.securityPostPhone ?? null;
+
+  const handleOpenChat = async () => {
+    if (openingChat) return;
+    setOpeningChat(true);
+    try {
+      const room = await chatRepository.createOrGetRoom(detail.id);
+      onClose();
+      onOpenChatRoom(room.id);
+    } catch (error) {
+      const msg = error instanceof ApiException ? error.message : 'Gagal membuka ruang obrolan.';
+      pushToast({ variant: 'error', title: 'Tidak dapat membuka obrolan', description: msg });
+    } finally {
+      setOpeningChat(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/50 p-4 backdrop-blur-[2px] overflow-y-auto">
@@ -263,7 +295,7 @@ export function ItemDetailModal({
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 pl-5">
                 <span className="tabular-nums">Diperbarui: {formatDateTime(detail.updatedAt)}</span>
-                <span className="font-mono">ID: {detail.id}</span>
+                <span className="font-mono">#{detail.id.slice(0, 8)}</span>
               </div>
             </div>
           </div>
@@ -271,7 +303,19 @@ export function ItemDetailModal({
 
         <div className="border-t border-neutral-200 bg-neutral-50 px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex flex-wrap gap-1.5">
-            {detail.status === 'active' ? (
+            {canStartChat ? (
+              <GlassButton
+                size="sm"
+                variant="secondary"
+                loading={openingChat}
+                onClick={() => void handleOpenChat()}
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                Hubungi / Obrolan
+              </GlassButton>
+            ) : null}
+
+            {officer && detail.status === 'active' ? (
               <GlassButton
                 size="sm"
                 variant="primary"
@@ -284,7 +328,9 @@ export function ItemDetailModal({
                 Intake Pos
               </GlassButton>
             ) : null}
-            {detail.status === 'stored_at_security' || detail.status === 'in_claim_process' ? (
+
+            {officer &&
+            (detail.status === 'stored_at_security' || detail.status === 'in_claim_process') ? (
               <>
                 <GlassButton
                   size="sm"

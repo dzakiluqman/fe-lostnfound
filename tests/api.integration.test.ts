@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ApiClient } from '@/core/apiClient';
 import {
   ApiException,
+  ConflictException,
   ForbiddenException,
   NotFoundException,
   UnauthorizedException,
@@ -16,6 +17,7 @@ import {
 import type { ApiSuccessEnvelope, LostFoundItem } from '@/core/types';
 import { AdminRepository } from '@/data/adminRepository';
 import { AuthRepository } from '@/data/authRepository';
+import { ChatRepository } from '@/data/chatRepository';
 import { ClaimsRepository } from '@/data/claimsRepository';
 import { ItemsRepository } from '@/data/itemsRepository';
 import { SecurityRepository } from '@/data/securityRepository';
@@ -50,6 +52,7 @@ function createIsolatedContext(opts?: { offline?: boolean }) {
     client,
     getUnauthorizedCount: () => unauthorizedCount,
     authRepo: new AuthRepository(client, sessionStore, cacheStore),
+    chatRepo: new ChatRepository(client, cacheStore),
     itemsRepo: new ItemsRepository(client, cacheStore, queueStore),
     securityRepo: new SecurityRepository(client, cacheStore, queueStore),
     claimsRepo: new ClaimsRepository(client, cacheStore, queueStore),
@@ -350,5 +353,62 @@ describe('Lost & Found Client v0.4 — Integration Suite vs Live API', () => {
 
     ctx.queueStore.remove(queued.client_ref);
     expect(ctx.queueStore.getAll().length).toBe(0);
+  });
+
+  it('14. Update active user profile via PATCH /api/auth/me', async () => {
+    const ctx = createIsolatedContext();
+    ctx.sessionStore.setToken(registeredToken);
+
+    const updated = await ctx.authRepo.updateMe({
+      facultyOrUnit: 'Teknik Informatika',
+      phoneNumber: '081299887766',
+    });
+    expect(updated.facultyOrUnit).toBe('Teknik Informatika');
+    expect(updated.phoneNumber).toBe('081299887766');
+  });
+
+  it('15. Real-time chat lifecycle: reject self-chat, open room, send/read messages, and lock on cancel', async () => {
+    const ownerCtx = createIsolatedContext();
+    ownerCtx.sessionStore.setToken(registeredToken);
+
+    const createdItem = await ownerCtx.itemsRepo.createItem({
+      type: 'found',
+      title: `Tumbler Chat Uji ${uniqueSuffix}`,
+      location: 'Kantin Kampus',
+    });
+    expect(createdItem.queued).toBe(false);
+    if (createdItem.queued) throw new Error('Expected immediate item creation');
+    createdItemIds.push(createdItem.data.id);
+
+    await expect(ownerCtx.chatRepo.createOrGetRoom(createdItem.data.id)).rejects.toBeInstanceOf(
+      ApiException,
+    );
+
+    const inquirerCtx = createIsolatedContext();
+    await inquirerCtx.authRepo.register({
+      email: `it-chat-${uniqueSuffix}@kampus.test`,
+      password: testPassword,
+      fullName: `Penanya Chat ${uniqueSuffix}`,
+      userType: 'mahasiswa',
+      identityNumber: `CHAT${uniqueSuffix.slice(-6)}`,
+    });
+
+    const room = await inquirerCtx.chatRepo.createOrGetRoom(createdItem.data.id);
+    expect(room.id).toBeTruthy();
+
+    const sentMsg = await inquirerCtx.chatRepo.sendMessage(room.id, 'Apakah botol ini masih ada?');
+    expect(sentMsg.message).toBe('Apakah botol ini masih ada?');
+
+    const ownerRooms = await ownerCtx.chatRepo.listRooms();
+    expect(ownerRooms.data.some((r) => r.id === room.id)).toBe(true);
+
+    const msgs = await ownerCtx.chatRepo.listMessages(room.id);
+    expect(msgs.data.messages.some((m) => m.id === sentMsg.id)).toBe(true);
+
+    await ownerCtx.itemsRepo.cancelItem(createdItem.data.id);
+
+    await expect(
+      inquirerCtx.chatRepo.sendMessage(room.id, 'Pesan setelah dibatalkan'),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 });

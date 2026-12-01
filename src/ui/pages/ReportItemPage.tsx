@@ -117,14 +117,14 @@ export function ReportItemPage({
           Catat Laporan Barang Baru
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-neutral-600">
-          Pencatatan laporan barang temuan atau kehilangan dengan validasi per field dan antrean offline.
+          Catat laporan barang temuan atau kehilangan untuk segera ditindaklanjuti.
         </p>
       </div>
 
       <GlassCard className="overflow-hidden">
         <div className="border-b border-neutral-200 bg-neutral-50 px-6 py-3 flex items-center justify-between text-xs text-neutral-600">
           <span className="font-medium text-neutral-950">Formulir Pencatatan</span>
-          <span className="font-mono">POST /api/items</span>
+          <span>Data Barang</span>
         </div>
 
         <div className="p-6 space-y-5">
@@ -139,8 +139,8 @@ export function ReportItemPage({
               <CloudOff className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Tersimpan di Antrean Offline</p>
-                <p className="mt-0.5 font-mono text-[11px] text-neutral-700 break-all">
-                  client_ref: {queuedNotice}
+                <p className="mt-0.5 text-xs text-neutral-700">
+                  Laporan disimpan di perangkat (Ref <span className="font-mono">#{queuedNotice.slice(0, 8)}</span>) dan akan otomatis dikirim saat koneksi pulih.
                 </p>
               </div>
             </div>
@@ -281,7 +281,7 @@ export function ReportItemPage({
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200">
               <div className="flex items-center gap-1.5 text-xs text-neutral-500">
                 <CheckCircle2 className="h-3.5 w-3.5 text-neutral-950" />
-                <span>Kunci idempotensi <span className="font-mono">client_ref</span> aktif</span>
+                <span>Pengiriman aman dengan antrean otomatis saat offline</span>
               </div>
               <GlassButton type="submit" loading={submitting}>
                 <Send className="h-3.5 w-3.5" />

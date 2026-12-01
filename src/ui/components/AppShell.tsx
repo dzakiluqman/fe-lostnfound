@@ -1,15 +1,18 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   BarChart3,
   ClipboardPlus,
   CloudOff,
   CloudUpload,
   FileCheck2,
+  Home,
   Loader2,
   LogOut,
   Menu,
+  MessageSquare,
   PackageSearch,
   ShieldCheck,
+  UserCircle2,
   Wifi,
   WifiOff,
   X,
@@ -20,14 +23,14 @@ import { getRoleLabel, isSecurityOfficer } from '../utils/format';
 import { GlassButton, GlassCard } from './GlassPrimitives';
 import { OfflineQueueDrawer } from './OfflineQueueDrawer';
 
-export type NavTab = 'inventory' | 'report' | 'claims' | 'overview';
+export type NavTab = 'inventory' | 'report' | 'claims' | 'overview' | 'chat' | 'profile';
 
-const NAV_ITEMS: Array<{ id: NavTab; label: string; section: string; icon: typeof PackageSearch }> = [
-  { id: 'inventory', label: 'Inventaris & Intake', section: 'Operasional', icon: PackageSearch },
-  { id: 'report', label: 'Form Laporan', section: 'Pencatatan', icon: ClipboardPlus },
-  { id: 'claims', label: 'Arsip BAST', section: 'Verifikasi', icon: FileCheck2 },
-  { id: 'overview', label: 'Pos & Analitik', section: 'Monitoring', icon: BarChart3 },
-];
+interface NavItemConfig {
+  id: NavTab;
+  label: string;
+  section: string;
+  icon: typeof PackageSearch;
+}
 
 export function AppShell({
   activeTab,
@@ -44,6 +47,28 @@ export function AppShell({
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [syncingBeforeLogout, setSyncingBeforeLogout] = useState(false);
+
+  const officer = isSecurityOfficer(user?.role);
+
+  const navItems: NavItemConfig[] = useMemo(() => {
+    if (officer) {
+      return [
+        { id: 'inventory', label: 'Inventaris & Intake', section: 'Operasional', icon: PackageSearch },
+        { id: 'report', label: 'Form Laporan', section: 'Pencatatan', icon: ClipboardPlus },
+        { id: 'claims', label: 'Arsip BAST', section: 'Verifikasi', icon: FileCheck2 },
+        { id: 'overview', label: 'Pos & Analitik', section: 'Monitoring', icon: BarChart3 },
+        { id: 'chat', label: 'Obrolan', section: 'Koordinasi', icon: MessageSquare },
+        { id: 'profile', label: 'Profil', section: 'Akun', icon: UserCircle2 },
+      ];
+    }
+
+    return [
+      { id: 'inventory', label: 'Beranda', section: 'Beranda', icon: Home },
+      { id: 'report', label: 'Form Laporan', section: 'Pelaporan', icon: ClipboardPlus },
+      { id: 'chat', label: 'Obrolan', section: 'Koordinasi', icon: MessageSquare },
+      { id: 'profile', label: 'Profil', section: 'Akun', icon: UserCircle2 },
+    ];
+  }, [officer]);
 
   const handleRequestLogout = () => {
     if (pendingCount > 0) {
@@ -66,8 +91,7 @@ export function AppShell({
     }
   };
 
-  const officer = isSecurityOfficer(user?.role);
-  const activeNav = NAV_ITEMS.find((item) => item.id === activeTab) ?? NAV_ITEMS[0];
+  const activeNav = navItems.find((item) => item.id === activeTab) ?? navItems[0];
 
   const renderSidebarContent = () => (
     <div className="flex h-full flex-col justify-between px-4 py-6">
@@ -81,13 +105,13 @@ export function AppShell({
               Lost & Found
             </p>
             <p className="mt-1 text-xs text-neutral-400">
-              Pos Satpam <span className="font-mono">v0.4</span>
+              {officer ? 'Pos Satpam Kampus' : 'Portal Civitas'}
             </p>
           </div>
         </div>
 
         <nav className="space-y-1.5">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -115,7 +139,7 @@ export function AppShell({
       <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-4 space-y-3 backdrop-blur-sm">
         <div className="space-y-1">
           <p className="text-xs font-semibold text-white truncate">
-            {user?.fullName ?? 'Petugas'}
+            {user?.fullName ?? 'Pengguna'}
           </p>
           <p className="text-[11px] text-neutral-400 truncate">{user?.email}</p>
           <div className="pt-1">
@@ -229,14 +253,8 @@ export function AppShell({
             <div className="border-b border-neutral-950 bg-neutral-950 px-5 py-2.5 text-center text-xs text-white flex items-center justify-center gap-2 shrink-0">
               <CloudOff className="h-3.5 w-3.5 shrink-0" />
               <span>
-                Mode offline aktif. Data baca diambil dari cache lokal dan aksi tulis masuk ke antrean sinkronisasi.
+                Mode offline aktif. Data baca diambil dari cache lokal dan perubahan akan dikirim saat koneksi kembali normal.
               </span>
-            </div>
-          ) : null}
-
-          {user && !officer ? (
-            <div className="border-b border-neutral-200 bg-neutral-50 px-5 py-2.5 text-center text-xs text-neutral-700 shrink-0">
-              Masuk sebagai <span className="font-semibold text-neutral-950">{getRoleLabel(user.role)}</span>. Endpoint operasional Satpam mengembalikan <span className="font-mono">403 Forbidden</span> sesuai RBAC backend.
             </div>
           ) : null}
 
@@ -254,10 +272,10 @@ export function AppShell({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-[2px]">
           <GlassCard className="w-full max-w-md p-6 space-y-4 text-neutral-950">
             <h3 className="text-base font-semibold tracking-tight text-neutral-950">
-              Masih Ada <span className="tabular-nums">{pendingCount}</span> Antrean Offline
+              Masih Ada <span className="tabular-nums">{pendingCount}</span> Antrean Belum Terkirim
             </h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Terdapat transaksi tulis yang belum dikirim ke server. Pilih tindakan sebelum keluar agar data tetap aman.
+              Terdapat data yang belum dikirim ke server. Pilih tindakan sebelum keluar agar data tetap aman.
             </p>
             <div className="flex flex-col gap-2 pt-2">
               {isOnline ? (

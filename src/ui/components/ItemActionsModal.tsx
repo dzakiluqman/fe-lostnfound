@@ -100,7 +100,7 @@ export function ItemActionsModal({
           pushToast({
             variant: 'warning',
             title: 'Intake masuk antrean offline',
-            description: `client_ref: ${outcome.queueItem.client_ref.slice(0, 8)}...`,
+            description: 'Perubahan akan dikirim otomatis saat koneksi kembali normal.',
           });
         } else {
           pushToast({ variant: 'success', title: 'Barang tercatat di Pos Satpam' });
@@ -288,9 +288,9 @@ export function ItemActionsModal({
                   }
                   className="op-input w-full rounded-md px-3 py-2.5 text-sm"
                 >
-                  <option value="in_claim_process">Mulai Uji Klaim (in_claim_process)</option>
+                  <option value="in_claim_process">Mulai Proses Uji Klaim</option>
                   <option value="stored_at_security">
-                    Kembalikan ke Penyimpanan (stored_at_security)
+                    Kembalikan ke Penyimpanan Pos
                   </option>
                 </select>
                 <FieldErrorText errors={fieldErrors.status} />

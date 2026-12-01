@@ -261,7 +261,7 @@ export function LoginPage() {
           </form>
 
           <p className="border-t border-neutral-100 pt-4 text-[11px] leading-relaxed text-neutral-500">
-            Registrasi publik menetapkan peran <span className="font-mono text-neutral-800">user</span>. Operasi Pos Satpam memerlukan peran <span className="font-mono text-neutral-950 font-medium">admin_satpam</span> atau <span className="font-mono text-neutral-950 font-medium">superadmin</span>.
+            Pendaftaran mandiri membuat akun Civitas. Pengelolaan Pos Satpam dan penerbitan BAST khusus untuk akun Petugas Satpam terdaftar.
           </p>
         </div>
       </div>

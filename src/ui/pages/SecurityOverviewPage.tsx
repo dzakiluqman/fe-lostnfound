@@ -5,13 +5,17 @@ import { useNetworkSync } from '@/state/NetworkSyncContext';
 import { useAsyncResource } from '@/state/useAsyncResource';
 import { GlassButton, GlassCard, ResourceStateFrame } from '../components/GlassPrimitives';
 
-export function SecurityOverviewPage() {
+export function SecurityOverviewPage({
+  includeInactivePosts = false,
+}: {
+  includeInactivePosts?: boolean;
+}) {
   const { syncVersion } = useNetworkSync();
 
   const postsResource = useAsyncResource(
-    () => securityRepository.listPosts(false),
+    () => securityRepository.listPosts(includeInactivePosts),
     (posts) => posts.length === 0,
-    [syncVersion],
+    [syncVersion, includeInactivePosts],
   );
 
   const metricsResource = useAsyncResource(

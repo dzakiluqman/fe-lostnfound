@@ -76,7 +76,7 @@ export class SyncService {
           this.queueStore.update(item.client_ref, {
             status: 'pending',
             attempts,
-            lastError: 'Sesi kedaluwarsa (401). Silakan login ulang untuk melanjutkan sinkronisasi.',
+            lastError: 'Sesi masuk berakhir. Silakan masuk ulang untuk melanjutkan sinkronisasi.',
             lastErrorStatus: 401,
           });
           abortedReason = 'unauthorized';

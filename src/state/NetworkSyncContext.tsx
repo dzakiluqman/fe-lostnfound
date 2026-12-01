@@ -79,8 +79,8 @@ export function NetworkSyncProvider({ children }: { children: ReactNode }) {
         if (result.abortedReason === 'unauthorized') {
           pushToast({
             variant: 'warning',
-            title: 'Sinkronisasi dijeda (401)',
-            description: 'Antrean Anda tetap aman tersimpan. Silakan login ulang untuk melanjutkan.',
+            title: 'Sinkronisasi dijeda sementara',
+            description: 'Antrean Anda tetap aman tersimpan. Silakan masuk ulang untuk melanjutkan.',
           });
         } else if (result.failedCount > 0) {
           pushToast({

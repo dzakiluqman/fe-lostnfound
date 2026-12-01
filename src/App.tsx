@@ -1,29 +1,59 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/state/AuthContext';
 import { NetworkSyncProvider } from '@/state/NetworkSyncContext';
 import { ToastProvider } from '@/state/ToastContext';
 import { AppShell, type NavTab } from './ui/components/AppShell';
 import { ToastContainer } from './ui/components/ToastContainer';
+import { ChatPage } from './ui/pages/ChatPage';
 import { ClaimsBastPage } from './ui/pages/ClaimsBastPage';
 import { ItemsInventoryPage } from './ui/pages/ItemsInventoryPage';
 import { LoginPage } from './ui/pages/LoginPage';
+import { ProfilePage } from './ui/pages/ProfilePage';
 import { ReportItemPage } from './ui/pages/ReportItemPage';
 import { SecurityOverviewPage } from './ui/pages/SecurityOverviewPage';
+import { isSecurityOfficer } from './ui/utils/format';
 
 function AuthenticatedWorkspace() {
+  const { user } = useAuth();
+  const officer = isSecurityOfficer(user?.role);
+
   const [activeTab, setActiveTab] = useState<NavTab>('inventory');
+  const [selectedChatRoomId, setSelectedChatRoomId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!officer && (activeTab === 'claims' || activeTab === 'overview')) {
+      setActiveTab('inventory');
+    }
+  }, [officer, activeTab]);
+
+  const handleOpenChatRoom = (roomId: string) => {
+    setSelectedChatRoomId(roomId);
+    setActiveTab('chat');
+  };
 
   return (
     <AppShell activeTab={activeTab} onChangeTab={setActiveTab}>
       {activeTab === 'inventory' ? (
-        <ItemsInventoryPage onGoToReport={() => setActiveTab('report')} />
+        <ItemsInventoryPage
+          onGoToReport={() => setActiveTab('report')}
+          onOpenChatRoom={handleOpenChatRoom}
+        />
       ) : null}
       {activeTab === 'report' ? (
         <ReportItemPage onCreated={() => setActiveTab('inventory')} />
       ) : null}
-      {activeTab === 'claims' ? <ClaimsBastPage /> : null}
-      {activeTab === 'overview' ? <SecurityOverviewPage /> : null}
+      {officer && activeTab === 'claims' ? <ClaimsBastPage /> : null}
+      {officer && activeTab === 'overview' ? (
+        <SecurityOverviewPage includeInactivePosts={user?.role === 'superadmin'} />
+      ) : null}
+      {activeTab === 'chat' ? (
+        <ChatPage
+          initialRoomId={selectedChatRoomId}
+          onSelectRoomId={setSelectedChatRoomId}
+        />
+      ) : null}
+      {activeTab === 'profile' ? <ProfilePage /> : null}
     </AppShell>
   );
 }

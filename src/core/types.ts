@@ -257,3 +257,53 @@ export interface OfflineWriteItem {
   lastErrorStatus?: number | null;
   fieldErrors?: Record<string, string[]>;
 }
+
+export interface ChatCounterpart {
+  id: string;
+  fullName: string;
+  userType?: UserType;
+  avatarUrl?: string | null;
+}
+
+export interface ChatLastMessage {
+  id: string;
+  senderId: string;
+  message: string;
+  isSystemMessage: boolean;
+  createdAt: string;
+}
+
+export interface ChatRoom {
+  id: string;
+  itemId: string;
+  inquirerId: string;
+  ownerId: string;
+  createdAt: string;
+  updatedAt: string;
+  itemTitle?: string | null;
+  itemType?: ItemType | null;
+  itemStatus?: ItemStatus | null;
+  itemImageUrl?: string | null;
+  isLocked?: boolean;
+  counterpart?: ChatCounterpart | null;
+  lastMessage?: ChatLastMessage | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  roomId: string;
+  senderId: string;
+  message: string;
+  isSystemMessage: boolean;
+  isRead: boolean;
+  createdAt: string;
+  senderName?: string | null;
+  senderRole?: UserRole | null;
+}
+
+export interface ChatRoomMessagesPayload {
+  roomId: string;
+  itemId: string;
+  isLocked: boolean;
+  messages: ChatMessage[];
+}

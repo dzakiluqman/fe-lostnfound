@@ -28,14 +28,17 @@ import {
 } from '../components/GlassPrimitives';
 import { ItemActionsModal, type ItemActionMode } from '../components/ItemActionsModal';
 import { ItemDetailModal } from '../components/ItemDetailModal';
-import { formatDateTime } from '../utils/format';
+import { formatDateTime, isSecurityOfficer } from '../utils/format';
 
 export function ItemsInventoryPage({
   onGoToReport,
+  onOpenChatRoom,
 }: {
   onGoToReport: () => void;
+  onOpenChatRoom: (roomId: string) => void;
 }) {
   const { user } = useAuth();
+  const officer = isSecurityOfficer(user?.role);
   const { syncVersion } = useNetworkSync();
   const { pushToast } = useToast();
 
@@ -105,10 +108,12 @@ export function ItemsInventoryPage({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-4">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
-            Inventaris & Intake Barang
+            {officer ? 'Inventaris & Intake Barang' : 'Beranda Barang Kampus'}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-neutral-600">
-            Daftar laporan barang, konfirmasi intake fisik Pos Satpam, relokasi loker, dan penerbitan BAST.
+            {officer
+              ? 'Daftar laporan barang, konfirmasi penerimaan fisik di pos, relokasi loker, dan penerbitan BAST.'
+              : 'Telusuri daftar barang temuan dan kehilangan di lingkungan kampus.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -156,8 +161,8 @@ export function ItemsInventoryPage({
             className="op-input rounded-md px-3 py-2 text-xs sm:text-sm"
           >
             <option value="">Semua Tipe</option>
-            <option value="found">Temuan (Found)</option>
-            <option value="lost">Kehilangan (Lost)</option>
+            <option value="found">Barang Temuan</option>
+            <option value="lost">Barang Kehilangan</option>
           </select>
 
           <select
@@ -298,7 +303,7 @@ export function ItemsInventoryPage({
                     Detail
                   </GlassButton>
 
-                  {item.status === 'active' ? (
+                  {officer && item.status === 'active' ? (
                     <GlassButton
                       size="sm"
                       variant="primary"
@@ -309,7 +314,8 @@ export function ItemsInventoryPage({
                     </GlassButton>
                   ) : null}
 
-                  {item.status === 'stored_at_security' || item.status === 'in_claim_process' ? (
+                  {officer &&
+                  (item.status === 'stored_at_security' || item.status === 'in_claim_process') ? (
                     <>
                       <GlassButton
                         size="sm"
@@ -386,6 +392,7 @@ export function ItemsInventoryPage({
           item={detailItem}
           onClose={() => setDetailItem(null)}
           onTriggerAction={(targetItem, mode) => setActiveAction({ item: targetItem, mode })}
+          onOpenChatRoom={onOpenChatRoom}
         />
       ) : null}
 

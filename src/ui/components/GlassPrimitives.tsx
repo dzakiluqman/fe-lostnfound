@@ -145,7 +145,6 @@ export function OfflineCacheBanner({
 export function ResourceStateFrame({
   status,
   error,
-  errorStatus,
   isFromCache,
   savedAt,
   isRefreshing,
@@ -157,7 +156,7 @@ export function ResourceStateFrame({
 }: {
   status: ResourceStatus;
   error: string | null;
-  errorStatus: number | null;
+  errorStatus?: number | null;
   isFromCache: boolean;
   savedAt: string | null;
   isRefreshing: boolean;
@@ -237,12 +236,7 @@ export function ResourceStateFrame({
             <AlertTriangle className="h-5 w-5" />
           </div>
           <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
-            Gagal Memuat Data{' '}
-            {errorStatus ? (
-              <span className="ml-1 font-mono text-xs border border-neutral-300 bg-neutral-100 px-1.5 py-0.5 rounded">
-                HTTP {errorStatus}
-              </span>
-            ) : null}
+            Gagal Memuat Data
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs sm:text-sm text-neutral-600">
             {error ?? 'Terjadi kendala saat mengambil data dari server.'}

@@ -1,7 +1,16 @@
 import { AlertCircle, CloudUpload, RefreshCw, Trash2, X } from 'lucide-react';
+import type { WriteOperationType } from '@/core/types';
 import { useNetworkSync } from '@/state/NetworkSyncContext';
 import { formatDateTime } from '../utils/format';
 import { GlassButton, GlassCard } from './GlassPrimitives';
+
+const OPERATION_LABELS: Record<WriteOperationType, string> = {
+  create_item: 'Laporan Barang Baru',
+  security_intake: 'Intake Pos Satpam',
+  security_relocate: 'Relokasi Loker',
+  security_claim_status: 'Status Uji Klaim',
+  validate_claim: 'Validasi BAST Digital',
+};
 
 export function OfflineQueueDrawer({
   open,
@@ -72,8 +81,9 @@ export function OfflineQueueDrawer({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-neutral-950 truncate">{item.label}</p>
-                    <p className="mt-0.5 text-[11px] font-mono text-neutral-500 truncate">
-                      {item.method} {item.endpoint}
+                    <p className="mt-0.5 text-[11px] text-neutral-500 truncate">
+                      {OPERATION_LABELS[item.operation] ?? 'Sinkronisasi Data'} •{' '}
+                      <span className="font-mono">#{item.client_ref.slice(0, 8)}</span>
                     </p>
                   </div>
                   <span
@@ -93,10 +103,6 @@ export function OfflineQueueDrawer({
                   </span>
                 </div>
 
-                <div className="rounded bg-neutral-50 border border-neutral-200 px-2.5 py-1.5 text-[11px] font-mono text-neutral-700 break-all">
-                  client_ref: {item.client_ref}
-                </div>
-
                 <div className="text-[11px] text-neutral-500 tabular-nums">
                   Dibuat: {formatDateTime(item.createdAt)} • Percobaan: {item.attempts}
                 </div>
@@ -105,12 +111,7 @@ export function OfflineQueueDrawer({
                   <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 p-2.5 text-xs text-neutral-950 flex items-start gap-2">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                     <div className="space-y-1 min-w-0">
-                      <p className="font-medium">
-                        {item.lastErrorStatus ? (
-                          <span className="font-mono mr-1">[HTTP {item.lastErrorStatus}]</span>
-                        ) : null}
-                        {item.lastError}
-                      </p>
+                      <p className="font-medium">{item.lastError}</p>
                       {item.fieldErrors && Object.keys(item.fieldErrors).length > 0 ? (
                         <ul className="list-disc pl-4 text-[11px] text-neutral-700">
                           {Object.entries(item.fieldErrors).map(([field, msgs]) => (
