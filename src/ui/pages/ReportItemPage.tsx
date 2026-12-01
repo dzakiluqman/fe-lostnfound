@@ -78,13 +78,11 @@ export function ReportItemPage({
 
       if (outcome.queued) {
         refreshQueue();
-        setQueuedNotice(
-          `Koneksi terputus. Laporan masuk antrean offline dengan client_ref ${outcome.queueItem.client_ref}.`,
-        );
+        setQueuedNotice(outcome.queueItem.client_ref);
         pushToast({
           variant: 'warning',
           title: 'Disimpan ke antrean offline',
-          description: 'Akan otomatis disinkronkan saat koneksi kembali.',
+          description: 'Akan disinkronkan saat koneksi kembali.',
         });
       } else {
         pushToast({
@@ -113,176 +111,185 @@ export function ReportItemPage({
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div>
-        <h2 className="text-lg sm:text-xl font-semibold text-white">
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div className="border-b border-neutral-200 pb-4">
+        <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
           Catat Laporan Barang Baru
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400">
-          Catat laporan barang temuan atau kehilangan. Mendukung validasi per field, anti-double-submit, dan antrean offline ber-client_ref.
+        <p className="mt-1 text-xs sm:text-sm text-neutral-600">
+          Pencatatan laporan barang temuan atau kehilangan dengan validasi per field dan antrean offline.
         </p>
       </div>
 
-      <GlassCard className="p-6 space-y-5">
-        {formError ? (
-          <div className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-4 py-3 text-xs sm:text-sm text-rose-200">
-            {formError}
-          </div>
-        ) : null}
+      <GlassCard className="overflow-hidden">
+        <div className="border-b border-neutral-200 bg-neutral-50 px-6 py-3 flex items-center justify-between text-xs text-neutral-600">
+          <span className="font-medium text-neutral-950">Formulir Pencatatan</span>
+          <span className="font-mono">POST /api/items</span>
+        </div>
 
-        {queuedNotice ? (
-          <div className="rounded-xl border border-amber-400/35 bg-amber-500/12 px-4 py-3 text-xs sm:text-sm text-amber-100 flex items-start gap-2.5">
-            <CloudOff className="h-4 w-4 shrink-0 mt-0.5 text-amber-300" />
-            <div>
-              <p className="font-medium">Tersimpan di Antrean Offline</p>
-              <p className="mt-0.5 font-mono text-[11px] text-amber-200/90">{queuedNotice}</p>
+        <div className="p-6 space-y-5">
+          {formError ? (
+            <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-4 py-3 text-xs sm:text-sm font-medium text-neutral-950">
+              {formError}
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Jenis Laporan
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setType('found')}
-                className={`rounded-xl border px-3.5 py-2.5 text-sm font-medium transition cursor-pointer ${
-                  type === 'found'
-                    ? 'border-teal-400/45 bg-teal-500/15 text-teal-200'
-                    : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Barang Temuan (Found)
-              </button>
-              <button
-                type="button"
-                onClick={() => setType('lost')}
-                className={`rounded-xl border px-3.5 py-2.5 text-sm font-medium transition cursor-pointer ${
-                  type === 'lost'
-                    ? 'border-orange-400/45 bg-orange-500/15 text-orange-200'
-                    : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Barang Hilang (Lost)
-              </button>
+          {queuedNotice ? (
+            <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-4 py-3 text-xs sm:text-sm text-neutral-950 flex items-start gap-2.5">
+              <CloudOff className="h-4 w-4 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">Tersimpan di Antrean Offline</p>
+                <p className="mt-0.5 font-mono text-[11px] text-neutral-700 break-all">
+                  client_ref: {queuedNotice}
+                </p>
+              </div>
             </div>
-            <FieldErrorText errors={fieldErrors.type} />
-          </div>
+          ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Nama / Judul Barang *
+              <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                Jenis Laporan
               </label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Contoh: Dompet Kulit Cokelat"
-                className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
-              />
-              <FieldErrorText errors={fieldErrors.title} />
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setType('found')}
+                  className={`rounded-md border px-3.5 py-2.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    type === 'found'
+                      ? 'border-neutral-950 bg-neutral-950 text-white'
+                      : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                  }`}
+                >
+                  Barang Temuan (Found)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setType('lost')}
+                  className={`rounded-md border px-3.5 py-2.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    type === 'lost'
+                      ? 'border-neutral-950 bg-neutral-950 text-white'
+                      : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                  }`}
+                >
+                  Barang Hilang (Lost)
+                </button>
+              </div>
+              <FieldErrorText errors={fieldErrors.type} />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Kategori
-              </label>
-              <input
-                type="text"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="Elektronik, Dokumen, Kunci..."
-                className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
-              />
-              <FieldErrorText errors={fieldErrors.category} />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Lokasi Kejadian / Ditemukan *
-            </label>
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Contoh: Lobby Gedung Rektorat Lantai 1"
-              className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
-            />
-            <FieldErrorText errors={fieldErrors.location} />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Deskripsi & Ciri Khusus
-            </label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Warna, merek, kondisi, waktu ditemukan..."
-              className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
-            />
-            <FieldErrorText errors={fieldErrors.description} />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Kontak Pelapor / Ekstensi Pos
-              </label>
-              <input
-                type="text"
-                value={contactInfo}
-                onChange={(e) => setContactInfo(e.target.value)}
-                placeholder="WA / Ext 101"
-                className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
-              />
-              <FieldErrorText errors={fieldErrors.contactInfo} />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                URL Foto Barang (Opsional)
-              </label>
-              <div className="flex gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                  Nama / Judul Barang *
+                </label>
                 <input
                   type="text"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://... atau unggah"
-                  className="glass-input flex-1 min-w-0 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Contoh: Dompet Kulit Cokelat"
+                  className="op-input w-full rounded-md px-3.5 py-2.5 text-sm placeholder:text-neutral-400"
                 />
-                <label className="glass-pill rounded-xl px-3 py-2.5 text-xs font-medium text-slate-200 hover:border-sky-400/40 cursor-pointer inline-flex items-center gap-1.5 shrink-0">
-                  <Upload className="h-3.5 w-3.5" />
-                  {uploadingImage ? 'Unggah...' : 'Foto'}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={(e) => void handleUploadImage(e.target.files?.[0])}
-                  />
-                </label>
+                <FieldErrorText errors={fieldErrors.title} />
               </div>
-              <FieldErrorText errors={fieldErrors.imageUrl} />
-            </div>
-          </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-white/10">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <CheckCircle2 className="h-3.5 w-3.5 text-sky-300" />
-              Idempotency key otomatis disertakan
+              <div>
+                <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                  Kategori
+                </label>
+                <input
+                  type="text"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Elektronik, Dokumen, Kunci..."
+                  className="op-input w-full rounded-md px-3.5 py-2.5 text-sm placeholder:text-neutral-400"
+                />
+                <FieldErrorText errors={fieldErrors.category} />
+              </div>
             </div>
-            <GlassButton type="submit" loading={submitting}>
-              <Send className="h-4 w-4" />
-              Kirim Laporan
-            </GlassButton>
-          </div>
-        </form>
+
+            <div>
+              <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                Lokasi Kejadian / Ditemukan *
+              </label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Contoh: Lobby Gedung Rektorat Lantai 1"
+                className="op-input w-full rounded-md px-3.5 py-2.5 text-sm placeholder:text-neutral-400"
+              />
+              <FieldErrorText errors={fieldErrors.location} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                Deskripsi & Ciri Khusus
+              </label>
+              <textarea
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Warna, merek, kondisi, waktu ditemukan..."
+                className="op-input w-full rounded-md px-3.5 py-2.5 text-sm placeholder:text-neutral-400"
+              />
+              <FieldErrorText errors={fieldErrors.description} />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                  Kontak Pelapor / Ekstensi Pos
+                </label>
+                <input
+                  type="text"
+                  value={contactInfo}
+                  onChange={(e) => setContactInfo(e.target.value)}
+                  placeholder="WA / Ext 101"
+                  className="op-input w-full rounded-md px-3.5 py-2.5 text-sm tabular-nums placeholder:text-neutral-400"
+                />
+                <FieldErrorText errors={fieldErrors.contactInfo} />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                  URL Foto Barang (Opsional)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    placeholder="https://... atau unggah"
+                    className="op-input flex-1 min-w-0 rounded-md px-3 py-2.5 text-sm placeholder:text-neutral-400"
+                  />
+                  <label className="rounded-md border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 px-3 py-2.5 text-xs font-medium text-neutral-950 cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploadingImage ? 'Unggah...' : 'Foto'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => void handleUploadImage(e.target.files?.[0])}
+                    />
+                  </label>
+                </div>
+                <FieldErrorText errors={fieldErrors.imageUrl} />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200">
+              <div className="flex items-center gap-1.5 text-xs text-neutral-500">
+                <CheckCircle2 className="h-3.5 w-3.5 text-neutral-950" />
+                <span>Kunci idempotensi <span className="font-mono">client_ref</span> aktif</span>
+              </div>
+              <GlassButton type="submit" loading={submitting}>
+                <Send className="h-3.5 w-3.5" />
+                Kirim Laporan
+              </GlassButton>
+            </div>
+          </form>
+        </div>
       </GlassCard>
     </div>
   );

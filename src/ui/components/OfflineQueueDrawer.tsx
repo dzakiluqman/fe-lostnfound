@@ -22,29 +22,31 @@ export function OfflineQueueDrawer({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-slate-950/65 backdrop-blur-sm">
-      <div className="glass-surface h-full w-full max-w-md border-l border-white/15 p-5 flex flex-col">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+    <div className="fixed inset-0 z-50 flex justify-end bg-neutral-950/35 backdrop-blur-[2px]">
+      <div className="h-full w-full max-w-md border-l border-neutral-200 bg-white flex flex-col">
+        <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-white">Antrean Tulis Offline</h2>
-            <p className="text-xs text-slate-400">
-              {queue.length} item tersimpan • Terakhir sinkron: {formatDateTime(lastSyncAt)}
+            <h2 className="text-sm font-semibold tracking-tight text-neutral-950">
+              Antrean Tulis Offline
+            </h2>
+            <p className="mt-0.5 text-xs text-neutral-600 tabular-nums">
+              {queue.length} item tersimpan • Sinkron terakhir: {formatDateTime(lastSyncAt)}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-950 cursor-pointer"
             aria-label="Tutup panel antrean"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <div className="text-xs text-slate-300">
-            Status jaringan:{' '}
-            <span className={isOnline ? 'text-emerald-300 font-medium' : 'text-amber-300 font-medium'}>
+        <div className="border-b border-neutral-200 px-5 py-3 flex items-center justify-between gap-3 bg-white">
+          <div className="text-xs text-neutral-600">
+            Koneksi:{' '}
+            <span className="font-semibold text-neutral-950">
               {isOnline ? 'Online' : 'Offline'}
             </span>
           </div>
@@ -59,28 +61,28 @@ export function OfflineQueueDrawer({
           </GlassButton>
         </div>
 
-        <div className="mt-4 flex-1 overflow-y-auto space-y-3 pr-1">
+        <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-white">
           {queue.length === 0 ? (
-            <GlassCard className="p-6 text-center text-sm text-slate-400">
+            <GlassCard className="p-8 text-center bg-neutral-50 text-xs sm:text-sm text-neutral-600">
               Tidak ada transaksi tulis yang menunggu sinkronisasi.
             </GlassCard>
           ) : (
             queue.map((item) => (
               <GlassCard key={item.client_ref} className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium text-white">{item.label}</p>
-                    <p className="text-xs font-mono text-slate-400">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-neutral-950 truncate">{item.label}</p>
+                    <p className="mt-0.5 text-[11px] font-mono text-neutral-500 truncate">
                       {item.method} {item.endpoint}
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium border ${
+                    className={`shrink-0 rounded border px-2 py-0.5 text-[11px] font-medium ${
                       item.status === 'failed'
-                        ? 'bg-rose-500/15 text-rose-200 border-rose-400/35'
+                        ? 'bg-neutral-950 text-white border-neutral-950'
                         : item.status === 'syncing'
-                          ? 'bg-sky-500/15 text-sky-200 border-sky-400/35'
-                          : 'bg-amber-500/15 text-amber-200 border-amber-400/35'
+                          ? 'bg-neutral-200 text-neutral-950 border-neutral-400'
+                          : 'bg-neutral-50 text-neutral-800 border-neutral-300'
                     }`}
                   >
                     {item.status === 'failed'
@@ -91,23 +93,26 @@ export function OfflineQueueDrawer({
                   </span>
                 </div>
 
-                <div className="text-[11px] font-mono text-slate-400">
+                <div className="rounded bg-neutral-50 border border-neutral-200 px-2.5 py-1.5 text-[11px] font-mono text-neutral-700 break-all">
                   client_ref: {item.client_ref}
                 </div>
-                <div className="text-[11px] text-slate-400">
+
+                <div className="text-[11px] text-neutral-500 tabular-nums">
                   Dibuat: {formatDateTime(item.createdAt)} • Percobaan: {item.attempts}
                 </div>
 
                 {item.lastError ? (
-                  <div className="rounded-xl border border-rose-400/30 bg-rose-500/10 p-2.5 text-xs text-rose-200 flex items-start gap-2">
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-300" />
-                    <div className="space-y-1">
-                      <p>
-                        {item.lastErrorStatus ? `[HTTP ${item.lastErrorStatus}] ` : ''}
+                  <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 p-2.5 text-xs text-neutral-950 flex items-start gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <div className="space-y-1 min-w-0">
+                      <p className="font-medium">
+                        {item.lastErrorStatus ? (
+                          <span className="font-mono mr-1">[HTTP {item.lastErrorStatus}]</span>
+                        ) : null}
                         {item.lastError}
                       </p>
                       {item.fieldErrors && Object.keys(item.fieldErrors).length > 0 ? (
-                        <ul className="list-disc pl-4 text-[11px] text-rose-200/90">
+                        <ul className="list-disc pl-4 text-[11px] text-neutral-700">
                           {Object.entries(item.fieldErrors).map(([field, msgs]) => (
                             <li key={field}>
                               <span className="font-mono">{field}</span>: {msgs.join(', ')}
@@ -119,7 +124,7 @@ export function OfflineQueueDrawer({
                   </div>
                 ) : null}
 
-                <div className="flex items-center justify-end gap-2 pt-1">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100">
                   <GlassButton
                     size="sm"
                     variant="danger"

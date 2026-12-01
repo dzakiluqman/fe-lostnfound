@@ -78,29 +78,31 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen editorial-grid flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md space-y-5">
-        <div className="text-center space-y-2">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-300 shadow-[0_0_32px_-8px_rgba(56,189,248,0.65)]">
-            <ShieldCheck className="h-7 w-7" />
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-neutral-950 text-white shrink-0">
+            <ShieldCheck className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-white">
-            Lost & Found Kampus
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Dashboard Operasional Pos Satpam & Manajemen BAST Digital
-          </p>
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-neutral-950">
+              Lost & Found Kampus
+            </h1>
+            <p className="text-xs text-neutral-600">
+              Sistem Operasional Pos Satpam & BAST Digital
+            </p>
+          </div>
         </div>
 
         <GlassCard className="p-6 sm:p-7 space-y-5">
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-950/50 p-1 border border-white/10">
+          <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 p-1 border border-neutral-200">
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className={`rounded-lg py-2 text-xs font-medium transition cursor-pointer ${
+              className={`rounded py-2 text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35'
-                  : 'text-slate-400 hover:text-white border border-transparent'
+                  ? 'bg-white text-neutral-950 border border-neutral-200'
+                  : 'text-neutral-600 hover:text-neutral-950 border border-transparent'
               }`}
             >
               Masuk Akun
@@ -108,10 +110,10 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => switchMode('register')}
-              className={`rounded-lg py-2 text-xs font-medium transition cursor-pointer ${
+              className={`rounded py-2 text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35'
-                  : 'text-slate-400 hover:text-white border border-transparent'
+                  ? 'bg-white text-neutral-950 border border-neutral-200'
+                  : 'text-neutral-600 hover:text-neutral-950 border border-transparent'
               }`}
             >
               Daftar Civitas
@@ -119,13 +121,13 @@ export function LoginPage() {
           </div>
 
           {sessionNotice ? (
-            <div className="rounded-xl border border-amber-400/35 bg-amber-500/12 px-3.5 py-2.5 text-xs text-amber-100">
+            <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-950">
               {sessionNotice}
             </div>
           ) : null}
 
           {formError ? (
-            <div className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-200">
+            <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-950">
               {formError}
             </div>
           ) : null}
@@ -134,7 +136,7 @@ export function LoginPage() {
             {mode === 'register' ? (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                     Nama Lengkap
                   </label>
                   <input
@@ -142,32 +144,32 @@ export function LoginPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nama lengkap sesuai identitas"
-                    className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
+                    className="op-input w-full rounded-md px-3.5 py-2.5 text-sm placeholder:text-neutral-400"
                   />
                   <FieldErrorText errors={fieldErrors.fullName} />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                       Tipe Pengguna
                     </label>
                     <select
                       value={userType}
                       onChange={(e) => setUserType(e.target.value as UserType)}
-                      className="glass-input w-full rounded-xl px-3 py-2.5 text-sm text-white"
+                      className="op-input w-full rounded-md px-3 py-2.5 text-sm"
                     >
-                      <option value="mahasiswa" className="bg-slate-900">Mahasiswa</option>
-                      <option value="tendik" className="bg-slate-900">Tendik</option>
-                      <option value="dosen" className="bg-slate-900">Dosen</option>
-                      <option value="satpam" className="bg-slate-900">Satpam</option>
-                      <option value="umum" className="bg-slate-900">Umum</option>
+                      <option value="mahasiswa">Mahasiswa</option>
+                      <option value="tendik">Tendik</option>
+                      <option value="dosen">Dosen</option>
+                      <option value="satpam">Satpam</option>
+                      <option value="umum">Umum</option>
                     </select>
                     <FieldErrorText errors={fieldErrors.userType} />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                       NIM / NIP / NIK
                     </label>
                     <input
@@ -175,7 +177,7 @@ export function LoginPage() {
                       value={identityNumber}
                       onChange={(e) => setIdentityNumber(e.target.value)}
                       placeholder="12345678"
-                      className="glass-input w-full rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
+                      className="op-input w-full rounded-md px-3 py-2.5 text-sm tabular-nums placeholder:text-neutral-400"
                     />
                     <FieldErrorText errors={fieldErrors.identityNumber} />
                   </div>
@@ -183,7 +185,7 @@ export function LoginPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                       Fakultas / Unit
                     </label>
                     <input
@@ -191,11 +193,11 @@ export function LoginPage() {
                       value={facultyOrUnit}
                       onChange={(e) => setFacultyOrUnit(e.target.value)}
                       placeholder="Opsional"
-                      className="glass-input w-full rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
+                      className="op-input w-full rounded-md px-3 py-2.5 text-sm placeholder:text-neutral-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                       No. Telepon
                     </label>
                     <input
@@ -203,7 +205,7 @@ export function LoginPage() {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="0812..."
-                      className="glass-input w-full rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
+                      className="op-input w-full rounded-md px-3 py-2.5 text-sm tabular-nums placeholder:text-neutral-400"
                     />
                   </div>
                 </div>
@@ -211,43 +213,45 @@ export function LoginPage() {
             ) : null}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                 Email Kampus / Akun
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-neutral-400" />
                 <input
                   type="email"
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="petugas@kampus.ac.id"
-                  className="glass-input w-full rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
+                  className="op-input w-full rounded-md pl-9 pr-3.5 py-2.5 text-sm placeholder:text-neutral-400"
                 />
               </div>
               <FieldErrorText errors={fieldErrors.email} />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                 Kata Sandi
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-neutral-400" />
                 <input
                   type="password"
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="glass-input w-full rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
+                  className="op-input w-full rounded-md pl-9 pr-3.5 py-2.5 text-sm placeholder:text-neutral-400"
                 />
               </div>
               <FieldErrorText errors={fieldErrors.password} />
             </div>
 
             <GlassButton type="submit" loading={submitting} className="w-full">
-              {mode === 'login' ? 'Masuk ke Dashboard' : (
+              {mode === 'login' ? (
+                'Masuk ke Dashboard'
+              ) : (
                 <>
                   <UserPlus className="h-4 w-4" />
                   Daftar & Masuk
@@ -256,8 +260,8 @@ export function LoginPage() {
             </GlassButton>
           </form>
 
-          <p className="text-[11px] leading-relaxed text-slate-400 text-center">
-            Registrasi publik menghasilkan peran <span className="font-mono text-slate-300">user</span>. Fitur khusus Pos Satpam membutuhkan akun dengan peran <span className="font-mono text-sky-300">admin_satpam</span> atau <span className="font-mono text-sky-300">superadmin</span>.
+          <p className="border-t border-neutral-100 pt-4 text-[11px] leading-relaxed text-neutral-500">
+            Registrasi publik menetapkan peran <span className="font-mono text-neutral-800">user</span>. Operasi Pos Satpam memerlukan peran <span className="font-mono text-neutral-950 font-medium">admin_satpam</span> atau <span className="font-mono text-neutral-950 font-medium">superadmin</span>.
           </p>
         </GlassCard>
       </div>

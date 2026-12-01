@@ -98,14 +98,14 @@ export function ItemsInventoryPage({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-semibold text-white">
-            Inventaris & Monitoring Barang
+          <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
+            Inventaris & Intake Barang
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Pantau laporan kehilangan/temuan, catat intake pos satpam, relokasi loker, dan terbitkan BAST.
+          <p className="mt-1 text-xs sm:text-sm text-neutral-600">
+            Daftar laporan barang, konfirmasi intake fisik Pos Satpam, relokasi loker, dan penerbitan BAST.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -124,23 +124,23 @@ export function ItemsInventoryPage({
         </div>
       </div>
 
-      <GlassCard className="p-4">
+      <GlassCard className="p-3.5 bg-neutral-50">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
             setAppliedSearch(search.trim());
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
         >
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-neutral-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama barang, lokasi, deskripsi..."
-              className="glass-input w-full rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500"
+              className="op-input w-full rounded-md pl-9 pr-3 py-2 text-xs sm:text-sm placeholder:text-neutral-400"
             />
           </div>
 
@@ -150,11 +150,11 @@ export function ItemsInventoryPage({
               setPage(1);
               setTypeFilter(e.target.value as ItemType | '');
             }}
-            className="glass-input rounded-xl px-3 py-2 text-sm text-white"
+            className="op-input rounded-md px-3 py-2 text-xs sm:text-sm"
           >
-            <option value="" className="bg-slate-900">Semua Tipe</option>
-            <option value="found" className="bg-slate-900">Temuan (Found)</option>
-            <option value="lost" className="bg-slate-900">Kehilangan (Lost)</option>
+            <option value="">Semua Tipe</option>
+            <option value="found">Temuan (Found)</option>
+            <option value="lost">Kehilangan (Lost)</option>
           </select>
 
           <select
@@ -163,14 +163,14 @@ export function ItemsInventoryPage({
               setPage(1);
               setStatusFilter(e.target.value as ItemStatus | '');
             }}
-            className="glass-input rounded-xl px-3 py-2 text-sm text-white"
+            className="op-input rounded-md px-3 py-2 text-xs sm:text-sm"
           >
-            <option value="" className="bg-slate-900">Semua Status</option>
-            <option value="active" className="bg-slate-900">Aktif</option>
-            <option value="stored_at_security" className="bg-slate-900">Disimpan di Pos</option>
-            <option value="in_claim_process" className="bg-slate-900">Proses Uji Klaim</option>
-            <option value="resolved" className="bg-slate-900">Selesai (BAST)</option>
-            <option value="cancelled" className="bg-slate-900">Dibatalkan</option>
+            <option value="">Semua Status</option>
+            <option value="active">Aktif</option>
+            <option value="stored_at_security">Disimpan di Pos</option>
+            <option value="in_claim_process">Proses Uji Klaim</option>
+            <option value="resolved">Selesai (BAST)</option>
+            <option value="cancelled">Dibatalkan</option>
           </select>
 
           <div className="flex gap-2">
@@ -180,16 +180,16 @@ export function ItemsInventoryPage({
                 setPage(1);
                 setPostFilter(e.target.value);
               }}
-              className="glass-input flex-1 min-w-0 rounded-xl px-3 py-2 text-sm text-white"
+              className="op-input flex-1 min-w-0 rounded-md px-3 py-2 text-xs sm:text-sm"
             >
-              <option value="" className="bg-slate-900">Semua Pos</option>
+              <option value="">Semua Pos</option>
               {posts.map((post) => (
-                <option key={post.id} value={post.id} className="bg-slate-900">
+                <option key={post.id} value={post.id}>
                   {post.postName}
                 </option>
               ))}
             </select>
-            <GlassButton type="submit" size="sm" variant="secondary">
+            <GlassButton type="submit" size="sm" variant="primary">
               Cari
             </GlassButton>
           </div>
@@ -205,7 +205,7 @@ export function ItemsInventoryPage({
         isRefreshing={itemsResource.isRefreshing}
         onRefresh={() => void itemsResource.reload()}
         emptyTitle="Belum Ada Laporan Barang"
-        emptyDescription="Tidak ditemukan barang yang sesuai filter saat ini. Anda dapat mereset filter atau membuat laporan barang baru."
+        emptyDescription="Tidak ditemukan barang yang sesuai filter saat ini. Reset filter atau buat laporan baru."
         emptyAction={
           <div className="flex gap-2">
             <GlassButton variant="secondary" size="sm" onClick={handleResetFilters}>
@@ -226,61 +226,67 @@ export function ItemsInventoryPage({
                 user?.role === 'superadmin');
 
             return (
-              <GlassCard key={item.id} interactive className="p-5 flex flex-col justify-between gap-4">
+              <GlassCard
+                key={item.id}
+                interactive
+                className="p-5 flex flex-col justify-between gap-4"
+              >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap gap-1.5">
                       <TypeBadge type={item.type} />
                       <StatusBadge status={item.status} />
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400">
-                      {item.id.slice(0, 8)}
+                    <span className="text-[11px] font-mono tabular-nums text-neutral-500">
+                      #{item.id.slice(0, 8)}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-semibold text-white leading-snug">
+                    <h3 className="text-sm sm:text-base font-semibold tracking-tight text-neutral-950 leading-snug">
                       {item.title}
                     </h3>
                     {item.description ? (
-                      <p className="mt-1 text-xs text-slate-300 line-clamp-2">
+                      <p className="mt-1 text-xs text-neutral-600 line-clamp-2">
                         {item.description}
                       </p>
                     ) : null}
                   </div>
 
-                  <div className="space-y-1.5 text-xs text-slate-300">
+                  <div className="space-y-1.5 text-xs text-neutral-700 pt-1">
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-sky-300 shrink-0" />
+                      <MapPin className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
                       <span className="truncate">{item.location}</span>
                     </div>
                     {item.securityPost ? (
                       <div className="flex items-center gap-2">
-                        <Building2 className="h-3.5 w-3.5 text-indigo-300 shrink-0" />
+                        <Building2 className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
                         <span className="truncate">{item.securityPost.postName}</span>
                       </div>
                     ) : null}
                     {item.storageLockerNumber ? (
                       <div className="flex items-center gap-2">
-                        <Archive className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
-                        <span className="font-mono text-emerald-200">
+                        <Archive className="h-3.5 w-3.5 text-neutral-950 shrink-0" />
+                        <span className="font-mono font-medium tabular-nums text-neutral-950">
                           Loker {item.storageLockerNumber}
                         </span>
                       </div>
                     ) : null}
                   </div>
 
-                  <div className="border-t border-white/10 pt-2.5 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>Pelapor: {item.reporter?.fullName ?? 'Anonim'}</span>
-                    <span>{formatDateTime(item.createdAt)}</span>
+                  <div className="border-t border-neutral-100 pt-2.5 flex items-center justify-between text-[11px] text-neutral-500">
+                    <span className="truncate max-w-[140px]">
+                      Pelapor: {item.reporter?.fullName ?? 'Anonim'}
+                    </span>
+                    <span className="tabular-nums">{formatDateTime(item.createdAt)}</span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-neutral-100">
                   {item.status === 'active' ? (
                     <GlassButton
                       size="sm"
-                      variant="secondary"
+                      variant="primary"
                       onClick={() => setActiveAction({ item, mode: 'intake' })}
                     >
                       <ShieldAlert className="h-3.5 w-3.5" />
@@ -307,6 +313,7 @@ export function ItemsInventoryPage({
                       </GlassButton>
                       <GlassButton
                         size="sm"
+                        variant="primary"
                         onClick={() => setActiveAction({ item, mode: 'bast' })}
                       >
                         <ClipboardCheck className="h-3.5 w-3.5" />
@@ -333,8 +340,8 @@ export function ItemsInventoryPage({
         </div>
 
         {meta && meta.totalPages > 1 ? (
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-slate-400">
+          <div className="flex items-center justify-between pt-3 border-t border-neutral-200">
+            <span className="text-xs text-neutral-600 tabular-nums">
               Halaman {meta.page} dari {meta.totalPages} ({meta.total} total)
             </span>
             <div className="flex gap-2">

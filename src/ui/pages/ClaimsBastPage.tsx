@@ -93,14 +93,14 @@ export function ClaimsBastPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-semibold text-white">
+          <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
             Arsip Klaim & BAST Digital
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Riwayat serah terima barang beserta tautan bukti foto privat dan ekspor dokumen resmi PDF.
+          <p className="mt-1 text-xs sm:text-sm text-neutral-600">
+            Riwayat serah terima barang beserta rincian pengklaim dan ekspor dokumen PDF resmi.
           </p>
         </div>
         <GlassButton
@@ -114,23 +114,23 @@ export function ClaimsBastPage() {
         </GlassButton>
       </div>
 
-      <GlassCard className="p-4">
+      <GlassCard className="p-3.5 bg-neutral-50">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
             setAppliedSearch(search.trim());
           }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
         >
           <div className="relative sm:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-neutral-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama pengklaim, NIM/NIP, nomor BAST..."
-              className="glass-input w-full rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500"
+              className="op-input w-full rounded-md pl-9 pr-3 py-2 text-xs sm:text-sm placeholder:text-neutral-400"
             />
           </div>
 
@@ -141,16 +141,16 @@ export function ClaimsBastPage() {
                 setPage(1);
                 setPostFilter(e.target.value);
               }}
-              className="glass-input flex-1 min-w-0 rounded-xl px-3 py-2 text-sm text-white"
+              className="op-input flex-1 min-w-0 rounded-md px-3 py-2 text-xs sm:text-sm"
             >
-              <option value="" className="bg-slate-900">Semua Pos</option>
+              <option value="">Semua Pos</option>
               {posts.map((post) => (
-                <option key={post.id} value={post.id} className="bg-slate-900">
+                <option key={post.id} value={post.id}>
                   {post.postName}
                 </option>
               ))}
             </select>
-            <GlassButton type="submit" size="sm" variant="secondary">
+            <GlassButton type="submit" size="sm" variant="primary">
               Cari
             </GlassButton>
           </div>
@@ -172,41 +172,43 @@ export function ClaimsBastPage() {
           {claims.map((claim) => (
             <GlassCard key={claim.id} interactive className="p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-950">
                     <FileText className="h-4 w-4" />
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold font-mono text-neutral-950 truncate">
                       {claim.bastNumber ?? `BAST-${claim.id.slice(0, 8)}`}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-neutral-500 tabular-nums">
                       {formatDateTime(claim.validatedAt ?? claim.createdAt)}
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+                <span className="rounded border border-neutral-950 bg-neutral-950 px-2 py-0.5 text-[11px] font-medium text-white">
                   Valid
                 </span>
               </div>
 
-              <div className="space-y-1 text-xs text-slate-300">
+              <div className="space-y-1 text-xs text-neutral-700 pt-1">
                 <div className="flex items-center gap-2">
-                  <UserCheck className="h-3.5 w-3.5 text-sky-300 shrink-0" />
+                  <UserCheck className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
                   <span>
-                    <span className="font-medium text-white">{claim.claimantName}</span> (
-                    {claim.claimantIdentityNumber})
+                    <span className="font-semibold text-neutral-950">{claim.claimantName}</span>{' '}
+                    <span className="tabular-nums text-neutral-600">
+                      ({claim.claimantIdentityNumber})
+                    </span>
                   </span>
                 </div>
                 {claim.item?.title ? (
-                  <p className="text-slate-300">Barang: {claim.item.title}</p>
+                  <p className="text-neutral-700">Barang: {claim.item.title}</p>
                 ) : null}
                 {claim.securityPost?.postName ? (
-                  <p className="text-slate-400">{claim.securityPost.postName}</p>
+                  <p className="text-neutral-500">{claim.securityPost.postName}</p>
                 ) : null}
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
                 <GlassButton
                   size="sm"
                   variant="secondary"
@@ -229,8 +231,8 @@ export function ClaimsBastPage() {
         </div>
 
         {meta && meta.totalPages > 1 ? (
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-slate-400">
+          <div className="flex items-center justify-between pt-3 border-t border-neutral-200">
+            <span className="text-xs text-neutral-600 tabular-nums">
               Halaman {meta.page} dari {meta.totalPages} ({meta.total} BAST)
             </span>
             <div className="flex gap-2">
@@ -256,73 +258,79 @@ export function ClaimsBastPage() {
       </ResourceStateFrame>
 
       {selectedClaimId ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-          <GlassCard className="w-full max-w-lg p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="text-base font-semibold text-white">Detail BAST Digital</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/40 p-4 backdrop-blur-[2px]">
+          <GlassCard className="w-full max-w-lg overflow-hidden">
+            <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-6 py-4">
+              <h3 className="text-sm sm:text-base font-semibold tracking-tight text-neutral-950">
+                Detail BAST Digital
+              </h3>
               <button
                 type="button"
                 onClick={() => setSelectedClaimId(null)}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-950 cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {detailLoading ? (
-              <p className="text-sm text-slate-300 py-6 text-center">Memuat rincian BAST...</p>
-            ) : detailError ? (
-              <p className="text-sm text-rose-300 py-4">{detailError}</p>
-            ) : claimDetail ? (
-              <div className="space-y-3 text-xs sm:text-sm text-slate-300">
-                <p>
-                  <span className="text-slate-400">Nomor BAST:</span>{' '}
-                  <span className="font-mono text-white">
-                    {claimDetail.bastNumber ?? claimDetail.id}
-                  </span>
-                </p>
-                <p>
-                  <span className="text-slate-400">Pengklaim:</span>{' '}
-                  <span className="text-white font-medium">{claimDetail.claimantName}</span> (
-                  {claimDetail.claimantIdentityNumber} • {claimDetail.claimantUserType})
-                </p>
-                <p>
-                  <span className="text-slate-400">Telepon:</span> {claimDetail.claimantPhone}
-                </p>
-                <p>
-                  <span className="text-slate-400">Bukti Kepemilikan:</span>{' '}
-                  {claimDetail.proofDescription}
-                </p>
-                {claimDetail.officerNotes ? (
+            <div className="p-6">
+              {detailLoading ? (
+                <p className="text-sm text-neutral-600 py-6 text-center">Memuat rincian BAST...</p>
+              ) : detailError ? (
+                <p className="text-sm font-medium text-neutral-950 py-4">{detailError}</p>
+              ) : claimDetail ? (
+                <div className="space-y-3 text-xs sm:text-sm text-neutral-700">
                   <p>
-                    <span className="text-slate-400">Catatan Petugas:</span>{' '}
-                    {claimDetail.officerNotes}
+                    <span className="text-neutral-500">Nomor BAST:</span>{' '}
+                    <span className="font-mono font-medium text-neutral-950">
+                      {claimDetail.bastNumber ?? claimDetail.id}
+                    </span>
                   </p>
-                ) : null}
-                <div className="flex flex-wrap gap-3 pt-2">
-                  {claimDetail.handoverPhotoUrl ? (
-                    <a
-                      href={claimDetail.handoverPhotoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sky-300 underline text-xs"
-                    >
-                      Lihat Foto Serah Terima
-                    </a>
+                  <p>
+                    <span className="text-neutral-500">Pengklaim:</span>{' '}
+                    <span className="text-neutral-950 font-semibold">{claimDetail.claimantName}</span>{' '}
+                    <span className="tabular-nums">
+                      ({claimDetail.claimantIdentityNumber} • {claimDetail.claimantUserType})
+                    </span>
+                  </p>
+                  <p className="tabular-nums">
+                    <span className="text-neutral-500">Telepon:</span> {claimDetail.claimantPhone}
+                  </p>
+                  <p>
+                    <span className="text-neutral-500">Bukti Kepemilikan:</span>{' '}
+                    {claimDetail.proofDescription}
+                  </p>
+                  {claimDetail.officerNotes ? (
+                    <p>
+                      <span className="text-neutral-500">Catatan Petugas:</span>{' '}
+                      {claimDetail.officerNotes}
+                    </p>
                   ) : null}
-                  {claimDetail.claimantIdPhotoUrl ? (
-                    <a
-                      href={claimDetail.claimantIdPhotoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sky-300 underline text-xs"
-                    >
-                      Lihat Foto KTM/Identitas
-                    </a>
-                  ) : null}
+                  <div className="flex flex-wrap gap-3 pt-3 border-t border-neutral-100">
+                    {claimDetail.handoverPhotoUrl ? (
+                      <a
+                        href={claimDetail.handoverPhotoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-neutral-950 underline font-medium text-xs"
+                      >
+                        Lihat Foto Serah Terima
+                      </a>
+                    ) : null}
+                    {claimDetail.claimantIdPhotoUrl ? (
+                      <a
+                        href={claimDetail.claimantIdPhotoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-neutral-950 underline font-medium text-xs"
+                      >
+                        Lihat Foto KTM/Identitas
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </GlassCard>
         </div>
       ) : null}

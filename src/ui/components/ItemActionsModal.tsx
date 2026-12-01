@@ -213,264 +213,264 @@ export function ItemActionsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm overflow-y-auto">
-      <GlassCard className="w-full max-w-lg p-6 my-8 space-y-5">
-        <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
-          <div>
-            <h3 className="text-base font-semibold text-white">{titleMap[mode]}</h3>
-            <p className="text-xs text-slate-400 mt-0.5">{item.title}</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/40 p-4 backdrop-blur-[2px] overflow-y-auto">
+      <GlassCard className="w-full max-w-lg my-8 overflow-hidden">
+        <div className="flex items-start justify-between gap-3 border-b border-neutral-200 bg-neutral-50 px-6 py-4">
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-semibold tracking-tight text-neutral-950">
+              {titleMap[mode]}
+            </h3>
+            <p className="text-xs text-neutral-600 mt-0.5 truncate">{item.title}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-950 cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {formError ? (
-          <div className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-200">
-            {formError}
-          </div>
-        ) : null}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'intake' || mode === 'relocate' ? (
-            <>
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Pos Satpam Penyimpanan
-                </label>
-                <select
-                  value={securityPostId}
-                  onChange={(e) => setSecurityPostId(e.target.value)}
-                  className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white"
-                >
-                  <option value="" className="bg-slate-900">
-                    Pilih Pos Satpam
-                  </option>
-                  {posts.map((post) => (
-                    <option key={post.id} value={post.id} className="bg-slate-900">
-                      {post.postName}
-                    </option>
-                  ))}
-                </select>
-                <FieldErrorText errors={fieldErrors.securityPostId} />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Nomor Loker / Rak
-                </label>
-                <input
-                  type="text"
-                  value={lockerNumber}
-                  onChange={(e) => setLockerNumber(e.target.value)}
-                  placeholder="Contoh: LKR-A04"
-                  className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
-                />
-                <FieldErrorText errors={fieldErrors.storageLockerNumber} />
-              </div>
-            </>
-          ) : null}
-
-          {mode === 'claim_status' ? (
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Status Proses Klaim
-              </label>
-              <select
-                value={claimStatus}
-                onChange={(e) =>
-                  setClaimStatus(e.target.value as 'in_claim_process' | 'stored_at_security')
-                }
-                className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white"
-              >
-                <option value="in_claim_process" className="bg-slate-900">
-                  Mulai Uji Klaim (in_claim_process)
-                </option>
-                <option value="stored_at_security" className="bg-slate-900">
-                  Kembalikan ke Penyimpanan (stored_at_security)
-                </option>
-              </select>
-              <FieldErrorText errors={fieldErrors.status} />
+        <div className="p-6 space-y-4">
+          {formError ? (
+            <div className="rounded-md border border-neutral-950 border-l-4 op-striped-alert bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-950">
+              {formError}
             </div>
           ) : null}
 
-          {mode === 'bast' ? (
-            <div className="space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'intake' || mode === 'relocate' ? (
+              <>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
-                    Nama Pengklaim *
-                  </label>
-                  <input
-                    type="text"
-                    value={claimantName}
-                    onChange={(e) => setClaimantName(e.target.value)}
-                    placeholder="Nama lengkap penerima"
-                    className="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"
-                  />
-                  <FieldErrorText errors={fieldErrors.claimantName} />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
-                    NIM / NIP / NIK *
-                  </label>
-                  <input
-                    type="text"
-                    value={claimantIdentityNumber}
-                    onChange={(e) => setClaimantIdentityNumber(e.target.value)}
-                    placeholder="Nomor identitas"
-                    className="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"
-                  />
-                  <FieldErrorText errors={fieldErrors.claimantIdentityNumber} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
-                    Status Civitas
+                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                    Pos Satpam Penyimpanan
                   </label>
                   <select
-                    value={claimantUserType}
-                    onChange={(e) => setClaimantUserType(e.target.value as UserType)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"
+                    value={securityPostId}
+                    onChange={(e) => setSecurityPostId(e.target.value)}
+                    className="op-input w-full rounded-md px-3 py-2.5 text-sm"
                   >
-                    <option value="mahasiswa" className="bg-slate-900">Mahasiswa</option>
-                    <option value="dosen" className="bg-slate-900">Dosen</option>
-                    <option value="tendik" className="bg-slate-900">Tendik</option>
-                    <option value="umum" className="bg-slate-900">Umum</option>
+                    <option value="">Pilih Pos Satpam</option>
+                    {posts.map((post) => (
+                      <option key={post.id} value={post.id}>
+                        {post.postName}
+                      </option>
+                    ))}
                   </select>
-                  <FieldErrorText errors={fieldErrors.claimantUserType} />
+                  <FieldErrorText errors={fieldErrors.securityPostId} />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
-                    No. Telepon / WA *
+                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                    Nomor Loker / Rak
                   </label>
                   <input
                     type="text"
-                    value={claimantPhone}
-                    onChange={(e) => setClaimantPhone(e.target.value)}
-                    placeholder="0812..."
-                    className="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"
+                    value={lockerNumber}
+                    onChange={(e) => setLockerNumber(e.target.value)}
+                    placeholder="Contoh: LKR-A04"
+                    className="op-input w-full rounded-md px-3 py-2.5 text-sm placeholder:text-neutral-400"
                   />
-                  <FieldErrorText errors={fieldErrors.claimantPhone} />
+                  <FieldErrorText errors={fieldErrors.storageLockerNumber} />
                 </div>
-              </div>
+              </>
+            ) : null}
 
+            {mode === 'claim_status' ? (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Pos Penyerahan
+                <label className="block text-xs font-medium text-neutral-700 mb-1.5">
+                  Status Proses Klaim
                 </label>
                 <select
-                  value={securityPostId}
-                  onChange={(e) => setSecurityPostId(e.target.value)}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"
+                  value={claimStatus}
+                  onChange={(e) =>
+                    setClaimStatus(e.target.value as 'in_claim_process' | 'stored_at_security')
+                  }
+                  className="op-input w-full rounded-md px-3 py-2.5 text-sm"
                 >
-                  <option value="" className="bg-slate-900">Gunakan pos barang saat ini</option>
-                  {posts.map((post) => (
-                    <option key={post.id} value={post.id} className="bg-slate-900">
-                      {post.postName}
-                    </option>
-                  ))}
+                  <option value="in_claim_process">Mulai Uji Klaim (in_claim_process)</option>
+                  <option value="stored_at_security">
+                    Kembalikan ke Penyimpanan (stored_at_security)
+                  </option>
                 </select>
+                <FieldErrorText errors={fieldErrors.status} />
               </div>
+            ) : null}
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Deskripsi Bukti Kepemilikan *
-                </label>
-                <textarea
-                  rows={2}
-                  value={proofDescription}
-                  onChange={(e) => setProofDescription(e.target.value)}
-                  placeholder="Ciri khusus / serial number / bukti cocok"
-                  className="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"
-                />
-                <FieldErrorText errors={fieldErrors.proofDescription} />
-              </div>
+            {mode === 'bast' ? (
+              <div className="space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1">
+                      Nama Pengklaim *
+                    </label>
+                    <input
+                      type="text"
+                      value={claimantName}
+                      onChange={(e) => setClaimantName(e.target.value)}
+                      placeholder="Nama lengkap penerima"
+                      className="op-input w-full rounded-md px-3 py-2 text-sm"
+                    />
+                    <FieldErrorText errors={fieldErrors.claimantName} />
+                  </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Foto Serah Terima (URL atau Unggah) *
-                </label>
-                <div className="flex gap-2">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1">
+                      NIM / NIP / NIK *
+                    </label>
+                    <input
+                      type="text"
+                      value={claimantIdentityNumber}
+                      onChange={(e) => setClaimantIdentityNumber(e.target.value)}
+                      placeholder="Nomor identitas"
+                      className="op-input w-full rounded-md px-3 py-2 text-sm tabular-nums"
+                    />
+                    <FieldErrorText errors={fieldErrors.claimantIdentityNumber} />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1">
+                      Status Civitas
+                    </label>
+                    <select
+                      value={claimantUserType}
+                      onChange={(e) => setClaimantUserType(e.target.value as UserType)}
+                      className="op-input w-full rounded-md px-3 py-2 text-sm"
+                    >
+                      <option value="mahasiswa">Mahasiswa</option>
+                      <option value="dosen">Dosen</option>
+                      <option value="tendik">Tendik</option>
+                      <option value="umum">Umum</option>
+                    </select>
+                    <FieldErrorText errors={fieldErrors.claimantUserType} />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1">
+                      No. Telepon / WA *
+                    </label>
+                    <input
+                      type="text"
+                      value={claimantPhone}
+                      onChange={(e) => setClaimantPhone(e.target.value)}
+                      placeholder="0812..."
+                      className="op-input w-full rounded-md px-3 py-2 text-sm tabular-nums"
+                    />
+                    <FieldErrorText errors={fieldErrors.claimantPhone} />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1">
+                    Pos Penyerahan
+                  </label>
+                  <select
+                    value={securityPostId}
+                    onChange={(e) => setSecurityPostId(e.target.value)}
+                    className="op-input w-full rounded-md px-3 py-2 text-sm"
+                  >
+                    <option value="">Gunakan pos barang saat ini</option>
+                    {posts.map((post) => (
+                      <option key={post.id} value={post.id}>
+                        {post.postName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1">
+                    Deskripsi Bukti Kepemilikan *
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={proofDescription}
+                    onChange={(e) => setProofDescription(e.target.value)}
+                    placeholder="Ciri khusus / serial number / bukti cocok"
+                    className="op-input w-full rounded-md px-3 py-2 text-sm"
+                  />
+                  <FieldErrorText errors={fieldErrors.proofDescription} />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1">
+                    Foto Serah Terima (URL atau Unggah) *
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={handoverPhotoUrl}
+                      onChange={(e) => setHandoverPhotoUrl(e.target.value)}
+                      placeholder="https://... atau unggah file"
+                      className="op-input flex-1 rounded-md px-3 py-2 text-sm"
+                    />
+                    <label className="rounded-md border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 px-3 py-2 text-xs font-medium text-neutral-950 cursor-pointer inline-flex items-center gap-1.5">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingField === 'handover_photo' ? 'Unggah...' : 'Pilih'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => void handleUploadPhoto(e.target.files?.[0], 'handover_photo')}
+                      />
+                    </label>
+                  </div>
+                  <FieldErrorText errors={fieldErrors.handoverPhotoUrl} />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1">
+                    Foto KTM / Identitas (Opsional)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={claimantIdPhotoUrl}
+                      onChange={(e) => setClaimantIdPhotoUrl(e.target.value)}
+                      placeholder="Opsional: URL atau unggah foto KTM"
+                      className="op-input flex-1 rounded-md px-3 py-2 text-sm"
+                    />
+                    <label className="rounded-md border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 px-3 py-2 text-xs font-medium text-neutral-950 cursor-pointer inline-flex items-center gap-1.5">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingField === 'claimant_id' ? 'Unggah...' : 'Pilih'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => void handleUploadPhoto(e.target.files?.[0], 'claimant_id')}
+                      />
+                    </label>
+                  </div>
+                  <FieldErrorText errors={fieldErrors.claimantIdPhotoUrl} />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1">
+                    Catatan Petugas (Opsional)
+                  </label>
                   <input
                     type="text"
-                    value={handoverPhotoUrl}
-                    onChange={(e) => setHandoverPhotoUrl(e.target.value)}
-                    placeholder="https://... atau unggah file"
-                    className="glass-input flex-1 rounded-xl px-3 py-2 text-sm text-white"
+                    value={officerNotes}
+                    onChange={(e) => setOfficerNotes(e.target.value)}
+                    placeholder="Catatan tambahan penyerahan"
+                    className="op-input w-full rounded-md px-3 py-2 text-sm"
                   />
-                  <label className="glass-pill rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40 cursor-pointer inline-flex items-center gap-1.5">
-                    <Upload className="h-3.5 w-3.5" />
-                    {uploadingField === 'handover_photo' ? 'Unggah...' : 'Pilih'}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="hidden"
-                      onChange={(e) => void handleUploadPhoto(e.target.files?.[0], 'handover_photo')}
-                    />
-                  </label>
                 </div>
-                <FieldErrorText errors={fieldErrors.handoverPhotoUrl} />
               </div>
+            ) : null}
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Foto KTM / Identitas (Opsional)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={claimantIdPhotoUrl}
-                    onChange={(e) => setClaimantIdPhotoUrl(e.target.value)}
-                    placeholder="Opsional: URL atau unggah foto KTM"
-                    className="glass-input flex-1 rounded-xl px-3 py-2 text-sm text-white"
-                  />
-                  <label className="glass-pill rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40 cursor-pointer inline-flex items-center gap-1.5">
-                    <Upload className="h-3.5 w-3.5" />
-                    {uploadingField === 'claimant_id' ? 'Unggah...' : 'Pilih'}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="hidden"
-                      onChange={(e) => void handleUploadPhoto(e.target.files?.[0], 'claimant_id')}
-                    />
-                  </label>
-                </div>
-                <FieldErrorText errors={fieldErrors.claimantIdPhotoUrl} />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Catatan Petugas (Opsional)
-                </label>
-                <input
-                  type="text"
-                  value={officerNotes}
-                  onChange={(e) => setOfficerNotes(e.target.value)}
-                  placeholder="Catatan tambahan penyerahan"
-                  className="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"
-                />
-              </div>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-200">
+              <GlassButton type="button" variant="ghost" onClick={onClose}>
+                Batal
+              </GlassButton>
+              <GlassButton type="submit" loading={submitting}>
+                Simpan Perubahan
+              </GlassButton>
             </div>
-          ) : null}
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-            <GlassButton type="button" variant="ghost" onClick={onClose}>
-              Batal
-            </GlassButton>
-            <GlassButton type="submit" loading={submitting}>
-              Simpan Perubahan
-            </GlassButton>
-          </div>
-        </form>
+          </form>
+        </div>
       </GlassCard>
     </div>
   );
