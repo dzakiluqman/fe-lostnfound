@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Archive,
   Building2,
@@ -45,20 +46,33 @@ export function ItemsInventoryPage({
   const officer = isSecurityOfficer(user?.role);
   const { syncVersion } = useNetworkSync();
   const { pushToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [search, setSearch] = useState('');
-  const [appliedSearch, setAppliedSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<ItemType | ''>('');
-  const [statusFilter, setStatusFilter] = useState<ItemStatus | ''>('');
-  const [postFilter, setPostFilter] = useState('');
-  const [page, setPage] = useState(1);
+  const appliedSearch = searchParams.get('search') ?? '';
+  const typeFilter = (searchParams.get('type') as ItemType | null) ?? '';
+  const statusFilter = (searchParams.get('status') as ItemStatus | null) ?? '';
+  const postFilter = searchParams.get('post') ?? '';
+  const rawPage = Number(searchParams.get('page') ?? '1');
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const detailItemId = searchParams.get('item');
+
+  const [search, setSearch] = useState(appliedSearch);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [openingChatItemId, setOpeningChatItemId] = useState<string | null>(null);
-  const [detailItem, setDetailItem] = useState<LostFoundItem | null>(null);
   const [activeAction, setActiveAction] = useState<{
     item: LostFoundItem;
     mode: ItemActionMode;
   } | null>(null);
+
+  useEffect(() => {
+    setSearch(appliedSearch);
+  }, [appliedSearch]);
+
+  const updateQuery = (mutator: (next: URLSearchParams) => void) => {
+    const next = new URLSearchParams(searchParams);
+    mutator(next);
+    setSearchParams(next);
+  };
 
   const postsResource = useAsyncResource(
     () => securityRepository.listPosts(false),
@@ -84,13 +98,24 @@ export function ItemsInventoryPage({
   const items = itemsResource.data?.items ?? [];
   const meta = itemsResource.data?.meta;
 
+  const detailItem: LostFoundItem | null = useMemo(() => {
+    if (!detailItemId) return null;
+    const found = items.find((item) => item.id === detailItemId);
+    if (found) return found;
+    return {
+      id: detailItemId,
+      title: 'Memuat detail barang...',
+      type: 'found',
+      status: 'active',
+      location: '—',
+      createdAt: '',
+      updatedAt: '',
+    };
+  }, [detailItemId, items]);
+
   const handleResetFilters = () => {
     setSearch('');
-    setAppliedSearch('');
-    setTypeFilter('');
-    setStatusFilter('');
-    setPostFilter('');
-    setPage(1);
+    setSearchParams(new URLSearchParams());
   };
 
   const handleCancelItem = async (item: LostFoundItem) => {
@@ -155,8 +180,15 @@ export function ItemsInventoryPage({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setPage(1);
-            setAppliedSearch(search.trim());
+            updateQuery((next) => {
+              const trimmed = search.trim();
+              if (trimmed) {
+                next.set('search', trimmed);
+              } else {
+                next.delete('search');
+              }
+              next.delete('page');
+            });
           }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
         >
@@ -174,8 +206,12 @@ export function ItemsInventoryPage({
           <select
             value={typeFilter}
             onChange={(e) => {
-              setPage(1);
-              setTypeFilter(e.target.value as ItemType | '');
+              const val = e.target.value;
+              updateQuery((next) => {
+                if (val) next.set('type', val);
+                else next.delete('type');
+                next.delete('page');
+              });
             }}
             className="op-input rounded-md px-3 py-2 text-xs sm:text-sm"
           >
@@ -187,8 +223,12 @@ export function ItemsInventoryPage({
           <select
             value={statusFilter}
             onChange={(e) => {
-              setPage(1);
-              setStatusFilter(e.target.value as ItemStatus | '');
+              const val = e.target.value;
+              updateQuery((next) => {
+                if (val) next.set('status', val);
+                else next.delete('status');
+                next.delete('page');
+              });
             }}
             className="op-input rounded-md px-3 py-2 text-xs sm:text-sm"
           >
@@ -204,8 +244,12 @@ export function ItemsInventoryPage({
             <select
               value={postFilter}
               onChange={(e) => {
-                setPage(1);
-                setPostFilter(e.target.value);
+                const val = e.target.value;
+                updateQuery((next) => {
+                  if (val) next.set('post', val);
+                  else next.delete('post');
+                  next.delete('page');
+                });
               }}
               className="op-input flex-1 min-w-0 rounded-md px-3 py-2 text-xs sm:text-sm"
             >
@@ -319,7 +363,11 @@ export function ItemsInventoryPage({
                   <GlassButton
                     size="sm"
                     variant="secondary"
-                    onClick={() => setDetailItem(item)}
+                    onClick={() =>
+                      updateQuery((next) => {
+                        next.set('item', item.id);
+                      })
+                    }
                   >
                     <Eye className="h-3.5 w-3.5" />
                     Detail
@@ -413,7 +461,13 @@ export function ItemsInventoryPage({
                 size="sm"
                 variant="secondary"
                 disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() =>
+                  updateQuery((next) => {
+                    const prevPage = Math.max(1, page - 1);
+                    if (prevPage === 1) next.delete('page');
+                    else next.set('page', String(prevPage));
+                  })
+                }
               >
                 Sebelumnya
               </GlassButton>
@@ -421,7 +475,11 @@ export function ItemsInventoryPage({
                 size="sm"
                 variant="secondary"
                 disabled={page >= meta.totalPages}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() =>
+                  updateQuery((next) => {
+                    next.set('page', String(page + 1));
+                  })
+                }
               >
                 Berikutnya
               </GlassButton>
@@ -433,7 +491,11 @@ export function ItemsInventoryPage({
       {detailItem ? (
         <ItemDetailModal
           item={detailItem}
-          onClose={() => setDetailItem(null)}
+          onClose={() =>
+            updateQuery((next) => {
+              next.delete('item');
+            })
+          }
           onTriggerAction={(targetItem, mode) => setActiveAction({ item: targetItem, mode })}
           onOpenChatRoom={onOpenChatRoom}
           onOpenItemChats={onOpenItemChats}

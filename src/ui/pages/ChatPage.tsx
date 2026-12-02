@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Lock,
@@ -22,21 +23,16 @@ import {
 } from '../components/GlassPrimitives';
 import { formatDateTime } from '../utils/format';
 
-export function ChatPage({
-  initialRoomId,
-  initialItemId,
-  onSelectRoomId,
-  onClearInitialItemId,
-}: {
-  initialRoomId?: string | null;
-  initialItemId?: string | null;
-  onSelectRoomId?: (roomId: string | null) => void;
-  onClearInitialItemId?: () => void;
-}) {
+export function ChatPage() {
   const { user } = useAuth();
   const { pushToast } = useToast();
+  const { roomId: paramRoomId } = useParams<{ roomId?: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(initialRoomId ?? null);
+  const selectedRoomId = paramRoomId ?? null;
+  const initialItemId = searchParams.get('itemId');
+
   const [messageText, setMessageText] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -44,12 +40,6 @@ export function ChatPage({
   const [wsConnected, setWsConnected] = useState(false);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const shouldAutoScrollRef = useRef(true);
-
-  useEffect(() => {
-    if (initialRoomId) {
-      setSelectedRoomId(initialRoomId);
-    }
-  }, [initialRoomId]);
 
   const roomsResource = useAsyncResource(
     () => chatRepository.listRooms(),
@@ -63,31 +53,17 @@ export function ChatPage({
     if (initialItemId && roomsResource.status !== 'loading') {
       const matched = rooms.find((room) => room.itemId === initialItemId);
       if (matched) {
-        setSelectedRoomId(matched.id);
-        onSelectRoomId?.(matched.id);
+        navigate(`/obrolan/${matched.id}`, { replace: true });
       } else {
         pushToast({
           variant: 'info',
           title: 'Belum ada obrolan masuk untuk barang ini',
           description: 'Obrolan akan muncul setelah pengguna lain menghubungi laporan Anda.',
         });
+        setSearchParams(new URLSearchParams(), { replace: true });
       }
-      onClearInitialItemId?.();
-      return;
     }
-
-    if (!selectedRoomId && rooms.length > 0) {
-      setSelectedRoomId(rooms[0].id);
-    }
-  }, [
-    initialItemId,
-    roomsResource.status,
-    rooms,
-    selectedRoomId,
-    onSelectRoomId,
-    onClearInitialItemId,
-    pushToast,
-  ]);
+  }, [initialItemId, roomsResource.status, rooms, navigate, setSearchParams, pushToast]);
 
   const activeRoom: ChatRoom | null = useMemo(
     () => rooms.find((room) => room.id === selectedRoomId) ?? null,
@@ -174,10 +150,13 @@ export function ChatPage({
 
   const handleSelectRoom = useCallback(
     (roomId: string | null) => {
-      setSelectedRoomId(roomId);
-      onSelectRoomId?.(roomId);
+      if (roomId) {
+        navigate(`/obrolan/${roomId}`);
+      } else {
+        navigate('/obrolan');
+      }
     },
-    [onSelectRoomId],
+    [navigate],
   );
 
   const handleSendMessage = async (e: FormEvent) => {

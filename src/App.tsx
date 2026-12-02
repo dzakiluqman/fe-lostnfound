@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/state/AuthContext';
 import { NetworkSyncProvider } from '@/state/NetworkSyncContext';
 import { ToastProvider } from '@/state/ToastContext';
-import { AppShell, type NavTab } from './ui/components/AppShell';
+import { AppShell } from './ui/components/AppShell';
 import { ToastContainer } from './ui/components/ToastContainer';
 import { ChatPage } from './ui/pages/ChatPage';
 import { ClaimsBastPage } from './ui/pages/ClaimsBastPage';
@@ -16,55 +16,43 @@ import { isSecurityOfficer } from './ui/utils/format';
 
 function AuthenticatedWorkspace() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const officer = isSecurityOfficer(user?.role);
 
-  const [activeTab, setActiveTab] = useState<NavTab>('inventory');
-  const [selectedChatRoomId, setSelectedChatRoomId] = useState<string | null>(null);
-  const [selectedChatItemId, setSelectedChatItemId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!officer && (activeTab === 'claims' || activeTab === 'overview')) {
-      setActiveTab('inventory');
-    }
-  }, [officer, activeTab]);
-
-  const handleOpenChatRoom = (roomId: string) => {
-    setSelectedChatItemId(null);
-    setSelectedChatRoomId(roomId);
-    setActiveTab('chat');
-  };
-
-  const handleOpenItemChats = (itemId: string) => {
-    setSelectedChatRoomId(null);
-    setSelectedChatItemId(itemId);
-    setActiveTab('chat');
-  };
-
   return (
-    <AppShell activeTab={activeTab} onChangeTab={setActiveTab}>
-      {activeTab === 'inventory' ? (
-        <ItemsInventoryPage
-          onGoToReport={() => setActiveTab('report')}
-          onOpenChatRoom={handleOpenChatRoom}
-          onOpenItemChats={handleOpenItemChats}
+    <AppShell>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <ItemsInventoryPage
+              onGoToReport={() => navigate('/lapor')}
+              onOpenChatRoom={(roomId) => navigate(`/obrolan/${roomId}`)}
+              onOpenItemChats={(itemId) => navigate(`/obrolan?itemId=${encodeURIComponent(itemId)}`)}
+            />
+          }
         />
-      ) : null}
-      {activeTab === 'report' ? (
-        <ReportItemPage onCreated={() => setActiveTab('inventory')} />
-      ) : null}
-      {officer && activeTab === 'claims' ? <ClaimsBastPage /> : null}
-      {officer && activeTab === 'overview' ? (
-        <SecurityOverviewPage includeInactivePosts={user?.role === 'superadmin'} />
-      ) : null}
-      {activeTab === 'chat' ? (
-        <ChatPage
-          initialRoomId={selectedChatRoomId}
-          initialItemId={selectedChatItemId}
-          onSelectRoomId={setSelectedChatRoomId}
-          onClearInitialItemId={() => setSelectedChatItemId(null)}
+        <Route path="/lapor" element={<ReportItemPage onCreated={() => navigate('/')} />} />
+        <Route
+          path="/bast"
+          element={officer ? <ClaimsBastPage /> : <Navigate to="/" replace />}
         />
-      ) : null}
-      {activeTab === 'profile' ? <ProfilePage /> : null}
+        <Route
+          path="/pos-analitik"
+          element={
+            officer ? (
+              <SecurityOverviewPage includeInactivePosts={user?.role === 'superadmin'} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route path="/obrolan" element={<ChatPage />} />
+        <Route path="/obrolan/:roomId" element={<ChatPage />} />
+        <Route path="/profil" element={<ProfilePage />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </AppShell>
   );
 }

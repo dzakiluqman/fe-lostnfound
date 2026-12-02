@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   ClipboardPlus,
@@ -27,22 +28,24 @@ export type NavTab = 'inventory' | 'report' | 'claims' | 'overview' | 'chat' | '
 
 interface NavItemConfig {
   id: NavTab;
+  path: string;
   label: string;
   section: string;
   icon: typeof PackageSearch;
 }
 
-export function AppShell({
-  activeTab,
-  onChangeTab,
-  children,
-}: {
-  activeTab: NavTab;
-  onChangeTab: (tab: NavTab) => void;
-  children: ReactNode;
-}) {
+function isNavItemActive(itemPath: string, pathname: string): boolean {
+  if (itemPath === '/') {
+    return pathname === '/';
+  }
+  return pathname === itemPath || pathname.startsWith(`${itemPath}/`);
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { isOnline, pendingCount, failedCount, isSyncing, syncNow } = useNetworkSync();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [queueDrawerOpen, setQueueDrawerOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -53,20 +56,20 @@ export function AppShell({
   const navItems: NavItemConfig[] = useMemo(() => {
     if (officer) {
       return [
-        { id: 'inventory', label: 'Inventaris & Intake', section: 'Operasional', icon: PackageSearch },
-        { id: 'report', label: 'Form Laporan', section: 'Pencatatan', icon: ClipboardPlus },
-        { id: 'claims', label: 'Arsip BAST', section: 'Verifikasi', icon: FileCheck2 },
-        { id: 'overview', label: 'Pos & Analitik', section: 'Monitoring', icon: BarChart3 },
-        { id: 'chat', label: 'Obrolan', section: 'Koordinasi', icon: MessageSquare },
-        { id: 'profile', label: 'Profil', section: 'Akun', icon: UserCircle2 },
+        { id: 'inventory', path: '/', label: 'Inventaris & Intake', section: 'Operasional', icon: PackageSearch },
+        { id: 'report', path: '/lapor', label: 'Form Laporan', section: 'Pencatatan', icon: ClipboardPlus },
+        { id: 'claims', path: '/bast', label: 'Arsip BAST', section: 'Verifikasi', icon: FileCheck2 },
+        { id: 'overview', path: '/pos-analitik', label: 'Pos & Analitik', section: 'Monitoring', icon: BarChart3 },
+        { id: 'chat', path: '/obrolan', label: 'Obrolan', section: 'Koordinasi', icon: MessageSquare },
+        { id: 'profile', path: '/profil', label: 'Profil', section: 'Akun', icon: UserCircle2 },
       ];
     }
 
     return [
-      { id: 'inventory', label: 'Beranda', section: 'Beranda', icon: Home },
-      { id: 'report', label: 'Form Laporan', section: 'Pelaporan', icon: ClipboardPlus },
-      { id: 'chat', label: 'Obrolan', section: 'Koordinasi', icon: MessageSquare },
-      { id: 'profile', label: 'Profil', section: 'Akun', icon: UserCircle2 },
+      { id: 'inventory', path: '/', label: 'Beranda', section: 'Beranda', icon: Home },
+      { id: 'report', path: '/lapor', label: 'Form Laporan', section: 'Pelaporan', icon: ClipboardPlus },
+      { id: 'chat', path: '/obrolan', label: 'Obrolan', section: 'Koordinasi', icon: MessageSquare },
+      { id: 'profile', path: '/profil', label: 'Profil', section: 'Akun', icon: UserCircle2 },
     ];
   }, [officer]);
 
@@ -91,7 +94,8 @@ export function AppShell({
     }
   };
 
-  const activeNav = navItems.find((item) => item.id === activeTab) ?? navItems[0];
+  const activeNav =
+    navItems.find((item) => isNavItemActive(item.path, location.pathname)) ?? navItems[0];
 
   const renderSidebarContent = () => (
     <div className="flex h-full flex-col justify-between px-4 py-6">
@@ -113,13 +117,15 @@ export function AppShell({
         <nav className="space-y-1.5">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id;
+            const active = isNavItemActive(item.path, location.pathname);
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  onChangeTab(item.id);
+                  if (!active || location.pathname !== item.path) {
+                    navigate(item.path);
+                  }
                   setMobileMenuOpen(false);
                 }}
                 className={`w-full flex items-center gap-3 rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer ${

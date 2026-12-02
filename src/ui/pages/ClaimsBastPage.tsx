@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Download,
   Eye,
@@ -21,17 +22,62 @@ import { formatDateTime } from '../utils/format';
 export function ClaimsBastPage() {
   const { syncVersion } = useNetworkSync();
   const { pushToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [search, setSearch] = useState('');
-  const [appliedSearch, setAppliedSearch] = useState('');
-  const [postFilter, setPostFilter] = useState('');
-  const [page, setPage] = useState(1);
+  const appliedSearch = searchParams.get('search') ?? '';
+  const postFilter = searchParams.get('post') ?? '';
+  const rawPage = Number(searchParams.get('page') ?? '1');
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const selectedClaimId = searchParams.get('claim');
 
-  const [selectedClaimId, setSelectedClaimId] = useState<string | null>(null);
+  const [search, setSearch] = useState(appliedSearch);
   const [claimDetail, setClaimDetail] = useState<ClaimValidation | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSearch(appliedSearch);
+  }, [appliedSearch]);
+
+  const updateQuery = (mutator: (next: URLSearchParams) => void) => {
+    const next = new URLSearchParams(searchParams);
+    mutator(next);
+    setSearchParams(next);
+  };
+
+  useEffect(() => {
+    if (!selectedClaimId) {
+      setClaimDetail(null);
+      setDetailError(null);
+      setDetailLoading(false);
+      return;
+    }
+
+    let active = true;
+    setClaimDetail(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    claimsRepository
+      .getClaim(selectedClaimId)
+      .then((res) => {
+        if (active) setClaimDetail(res.data);
+      })
+      .catch((error) => {
+        if (active) {
+          setDetailError(
+            error instanceof ApiException ? error.message : 'Gagal memuat detail BAST.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setDetailLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedClaimId]);
 
   const postsResource = useAsyncResource(
     () => securityRepository.listPosts(false),
@@ -55,19 +101,10 @@ export function ClaimsBastPage() {
   const claims = claimsResource.data?.claims ?? [];
   const meta = claimsResource.data?.meta;
 
-  const openDetail = async (id: string) => {
-    setSelectedClaimId(id);
-    setClaimDetail(null);
-    setDetailError(null);
-    setDetailLoading(true);
-    try {
-      const res = await claimsRepository.getClaim(id);
-      setClaimDetail(res.data);
-    } catch (error) {
-      setDetailError(error instanceof ApiException ? error.message : 'Gagal memuat detail BAST.');
-    } finally {
-      setDetailLoading(false);
-    }
+  const openDetail = (id: string) => {
+    updateQuery((next) => {
+      next.set('claim', id);
+    });
   };
 
   const handleExportPdf = async (claim: ClaimValidation) => {
@@ -118,8 +155,12 @@ export function ClaimsBastPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setPage(1);
-            setAppliedSearch(search.trim());
+            updateQuery((next) => {
+              const trimmed = search.trim();
+              if (trimmed) next.set('search', trimmed);
+              else next.delete('search');
+              next.delete('page');
+            });
           }}
           className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
         >
@@ -138,8 +179,12 @@ export function ClaimsBastPage() {
             <select
               value={postFilter}
               onChange={(e) => {
-                setPage(1);
-                setPostFilter(e.target.value);
+                const val = e.target.value;
+                updateQuery((next) => {
+                  if (val) next.set('post', val);
+                  else next.delete('post');
+                  next.delete('page');
+                });
               }}
               className="op-input flex-1 min-w-0 rounded-md px-3 py-2 text-xs sm:text-sm"
             >
@@ -212,7 +257,7 @@ export function ClaimsBastPage() {
                 <GlassButton
                   size="sm"
                   variant="secondary"
-                  onClick={() => void openDetail(claim.id)}
+                  onClick={() => openDetail(claim.id)}
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Detail
@@ -240,7 +285,13 @@ export function ClaimsBastPage() {
                 size="sm"
                 variant="secondary"
                 disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() =>
+                  updateQuery((next) => {
+                    const prevPage = Math.max(1, page - 1);
+                    if (prevPage === 1) next.delete('page');
+                    else next.set('page', String(prevPage));
+                  })
+                }
               >
                 Sebelumnya
               </GlassButton>
@@ -248,7 +299,11 @@ export function ClaimsBastPage() {
                 size="sm"
                 variant="secondary"
                 disabled={page >= meta.totalPages}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() =>
+                  updateQuery((next) => {
+                    next.set('page', String(page + 1));
+                  })
+                }
               >
                 Berikutnya
               </GlassButton>
@@ -266,7 +321,11 @@ export function ClaimsBastPage() {
               </h3>
               <button
                 type="button"
-                onClick={() => setSelectedClaimId(null)}
+                onClick={() =>
+                  updateQuery((next) => {
+                    next.delete('claim');
+                  })
+                }
                 className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-950 cursor-pointer"
               >
                 <X className="h-4 w-4" />
