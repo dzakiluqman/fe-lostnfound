@@ -5,6 +5,7 @@ import {
   Building2,
   ClipboardCheck,
   Eye,
+  ImageOff,
   MapPin,
   MessageSquare,
   MoveRight,
@@ -32,6 +33,58 @@ import {
 import { ItemActionsModal, type ItemActionMode } from '../components/ItemActionsModal';
 import { ItemDetailModal } from '../components/ItemDetailModal';
 import { formatDateTime, isSecurityOfficer } from '../utils/format';
+
+function ItemCardPhoto({
+  src,
+  title,
+  onOpenDetail,
+}: {
+  src?: string | null;
+  title: string;
+  onOpenDetail: () => void;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <button
+        type="button"
+        onClick={onOpenDetail}
+        className="w-full aspect-[16/10] rounded-md border border-dashed border-neutral-200 bg-neutral-50 editorial-grid px-4 py-3 flex flex-col items-center justify-center gap-1.5 text-center hover:border-neutral-300 transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-neutral-950"
+        aria-label={`Lihat detail ${title}`}
+      >
+        <ImageOff className="h-4 w-4 text-neutral-400 shrink-0" />
+        <span className="text-xs sm:text-sm font-semibold tracking-tight text-neutral-800 line-clamp-2">
+          {title}
+        </span>
+        {failed ? (
+          <span className="text-[10px] text-neutral-400">Foto gagal dimuat</span>
+        ) : null}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onOpenDetail}
+      className="group block w-full aspect-[16/10] rounded-md border border-neutral-200 bg-neutral-100 overflow-hidden cursor-pointer focus:outline-none focus:ring-1 focus:ring-neutral-950"
+      aria-label={`Lihat detail foto ${title}`}
+    >
+      <img
+        src={src}
+        alt={title}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+      />
+    </button>
+  );
+}
 
 export function ItemsInventoryPage({
   onGoToReport,
@@ -296,6 +349,11 @@ export function ItemsInventoryPage({
               !isOwnItem && item.status !== 'resolved' && item.status !== 'cancelled';
             const postName = item.securityPost?.postName ?? item.securityPostName;
             const reporterLabel = item.reporter?.fullName ?? item.reporterName ?? 'Anonim';
+            const photoUrl = item.imageUrl?.trim() || null;
+            const openItemDetail = () =>
+              updateQuery((next) => {
+                next.set('item', item.id);
+              });
             const canCancel =
               item.status === 'active' &&
               (isOwnItem ||
@@ -318,6 +376,12 @@ export function ItemsInventoryPage({
                       #{item.id.slice(0, 8)}
                     </span>
                   </div>
+
+                  <ItemCardPhoto
+                    src={photoUrl}
+                    title={item.title}
+                    onOpenDetail={openItemDetail}
+                  />
 
                   <div>
                     <h3 className="text-sm sm:text-base font-semibold tracking-tight text-neutral-950 leading-snug">
@@ -363,11 +427,7 @@ export function ItemsInventoryPage({
                   <GlassButton
                     size="sm"
                     variant="secondary"
-                    onClick={() =>
-                      updateQuery((next) => {
-                        next.set('item', item.id);
-                      })
-                    }
+                    onClick={openItemDetail}
                   >
                     <Eye className="h-3.5 w-3.5" />
                     Detail

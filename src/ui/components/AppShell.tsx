@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -74,12 +74,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [officer]);
 
   const handleRequestLogout = () => {
-    if (pendingCount > 0) {
-      setLogoutModalOpen(true);
-      return;
-    }
-    logout();
+    setMobileMenuOpen(false);
+    setLogoutModalOpen(true);
   };
+
+  useEffect(() => {
+    if (!logoutModalOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !syncingBeforeLogout) {
+        setLogoutModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [logoutModalOpen, syncingBeforeLogout]);
 
   const handleSyncAndLogout = async () => {
     setSyncingBeforeLogout(true);
@@ -275,46 +283,108 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OfflineQueueDrawer open={queueDrawerOpen} onClose={() => setQueueDrawerOpen(false)} />
 
       {logoutModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-[2px]">
-          <GlassCard className="w-full max-w-md p-6 space-y-4 text-neutral-950">
-            <h3 className="text-base font-semibold tracking-tight text-neutral-950">
-              Masih Ada <span className="tabular-nums">{pendingCount}</span> Antrean Belum Terkirim
-            </h3>
-            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Terdapat data yang belum dikirim ke server. Pilih tindakan sebelum keluar agar data tetap aman.
-            </p>
-            <div className="flex flex-col gap-2 pt-2">
-              {isOnline ? (
-                <GlassButton
-                  loading={syncingBeforeLogout}
-                  onClick={() => void handleSyncAndLogout()}
-                >
-                  Sinkronkan Semua & Keluar
-                </GlassButton>
-              ) : null}
-              <GlassButton
-                variant="secondary"
-                onClick={() => {
-                  setLogoutModalOpen(false);
-                  logout({ clearPendingQueue: false });
-                }}
-              >
-                Keluar (Pertahankan Antrean di Perangkat)
-              </GlassButton>
-              <GlassButton
-                variant="danger"
-                onClick={() => {
-                  setLogoutModalOpen(false);
-                  logout({ clearPendingQueue: true });
-                }}
-              >
-                Keluar & Hapus Antrean
-              </GlassButton>
-              <GlassButton variant="ghost" onClick={() => setLogoutModalOpen(false)}>
-                Batal
-              </GlassButton>
-            </div>
-          </GlassCard>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-[2px]"
+          onClick={() => {
+            if (!syncingBeforeLogout) {
+              setLogoutModalOpen(false);
+            }
+          }}
+        >
+          <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <GlassCard className="w-full p-6 space-y-4 text-neutral-950">
+              {pendingCount > 0 ? (
+                <>
+                  <h3 id="logout-modal-title" className="text-base font-semibold tracking-tight text-neutral-950">
+                    Masih Ada <span className="tabular-nums">{pendingCount}</span> Antrean Belum Terkirim
+                  </h3>
+                  <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                    Terdapat data yang belum dikirim ke server. Pilih tindakan sebelum keluar agar data tetap aman.
+                  </p>
+                  <div className="flex flex-col gap-2 pt-2">
+                    {isOnline ? (
+                      <GlassButton
+                        loading={syncingBeforeLogout}
+                        onClick={() => void handleSyncAndLogout()}
+                      >
+                        Sinkronkan Semua & Keluar
+                      </GlassButton>
+                    ) : null}
+                    <GlassButton
+                      variant="secondary"
+                      disabled={syncingBeforeLogout}
+                      onClick={() => {
+                        setLogoutModalOpen(false);
+                        logout({ clearPendingQueue: false });
+                      }}
+                    >
+                      Keluar (Pertahankan Antrean di Perangkat)
+                    </GlassButton>
+                    <GlassButton
+                      variant="danger"
+                      disabled={syncingBeforeLogout}
+                      onClick={() => {
+                        setLogoutModalOpen(false);
+                        logout({ clearPendingQueue: true });
+                      }}
+                    >
+                      Keluar & Hapus Antrean
+                    </GlassButton>
+                    <GlassButton
+                      variant="ghost"
+                      disabled={syncingBeforeLogout}
+                      onClick={() => setLogoutModalOpen(false)}
+                    >
+                      Batal
+                    </GlassButton>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-950">
+                      <LogOut className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <h3 id="logout-modal-title" className="text-base font-semibold tracking-tight text-neutral-950">
+                        Konfirmasi Keluar Akun
+                      </h3>
+                      <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                        Apakah Anda yakin ingin keluar dari akun{' '}
+                        <span className="font-medium text-neutral-950">
+                          {user?.email ?? 'saat ini'}
+                        </span>
+                        ? Anda perlu masuk kembali untuk melanjutkan aktivitas.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-200">
+                    <GlassButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setLogoutModalOpen(false)}
+                    >
+                      Batal
+                    </GlassButton>
+                    <GlassButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setLogoutModalOpen(false);
+                        logout();
+                      }}
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Ya, Keluar
+                    </GlassButton>
+                  </div>
+                </>
+              )}
+            </GlassCard>
+          </div>
         </div>
       ) : null}
     </div>
